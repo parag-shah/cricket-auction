@@ -17,6 +17,7 @@ import {
 import type { LogEntry } from '../engine';
 import type { Store } from '../store';
 import BidTimer from './BidTimer';
+import FitName from './FitName';
 
 interface Props {
   store: Store;
@@ -132,7 +133,11 @@ const AuctionView = ({ store, startTimerPaused, onNextRound, onShowResults }: Pr
             // while a result is on screen, the player waiting behind it still counts
             <span>{state.queue.length + (announcing ? 1 : 0)} more this round</span>
           )}
-          {state.unsold.length > 0 && <span>{state.unsold.length} waiting for next round</span>}
+          {state.unsold.length > 0 && (
+            <button className="st-link" onClick={() => setShowHistory(true)} title="Show who is waiting">
+              {state.unsold.length} waiting for next round
+            </button>
+          )}
           <span className="st-meta-right">
             <button className="st-btn small" onClick={undo} disabled={!canUndo} title="Take back the last action (U)">
               <Undo2 size={14} /> Undo <kbd>U</kbd>
@@ -186,10 +191,7 @@ const AuctionView = ({ store, startTimerPaused, onNextRound, onShowResults }: Pr
             <div className="st-main">
               <div className="st-lot">
                 <div className="st-label">Now bidding</div>
-                <div className="st-player">
-                  {current.name}
-                  {current.isFemale && <span className="st-female">👩</span>}
-                </div>
+                <FitName name={current.name} female={current.isFemale} />
                 {lot.assignedTo && (
                   <div className="st-note">
                     Tied to <strong>{captainName(tournament, lot.assignedTo)}</strong>, who takes the player at{' '}
@@ -333,21 +335,20 @@ const AuctionView = ({ store, startTimerPaused, onNextRound, onShowResults }: Pr
         })}
       </div>
 
-      {state.unsold.length > 0 && (
-        <div className="st-waiting">
-          <strong>Waiting for next round ({state.unsold.length}):</strong>{' '}
-          {state.unsold.map((id) => `${player(id)?.name}${player(id)?.isFemale ? ' 👩' : ''}`).join(', ')}
-        </div>
-      )}
-
       {showHistory && (
-        <aside className="st-drawer" aria-label="History">
+        <aside className="st-drawer" aria-label="History and waiting players">
           <div className="st-drawer-head">
             <h3>History</h3>
             <button onClick={() => setShowHistory(false)} aria-label="Close history">
               <X size={18} />
             </button>
           </div>
+          {state.unsold.length > 0 && (
+            <div className="st-waiting">
+              <strong>Waiting for next round ({state.unsold.length})</strong>
+              <div>{state.unsold.map((id) => `${player(id)?.name}${player(id)?.isFemale ? ' 👩' : ''}`).join(', ')}</div>
+            </div>
+          )}
           <ol className="history-list">
             {history.map((entry, index) => (
               <li key={state.log.length - index} className={`history-${entry.kind}`}>

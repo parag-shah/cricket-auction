@@ -2394,3 +2394,27 @@ kbd {
   position: relative;
   top: -1px;
 }
+
+.st-fit {
+  position: relative;
+}
+
+.st-fit-probe {
+  position: absolute;
+  visibility: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.st-drawer .st-waiting {
+  border: none;
+  border-bottom: 1px solid #fcd34d;
+  border-radius: 0;
+  max-height: 30%;
+  overflow-y: auto;
+}
+
+.st-meta .st-link {
+  font-size: inherit;
+  opacity: 1;
+}
