@@ -191,6 +191,13 @@ export const buildExport = (data: Data, tournament: Tournament, state: AuctionSt
   };
 };
 
+/** Names typed or pasted together: one per line, or separated by commas. */
+export const parsePlayerList = (text: string) =>
+  text
+    .split(/[\n,;]+/)
+    .map(parsePlayerLine)
+    .filter((p) => p !== null);
+
 /** Read a backup from this version, or pull the player list out of a file from the old app. */
 export const parseImport = (text: string): { saved: Saved; message: string } | { error: string } => {
   let raw: unknown;

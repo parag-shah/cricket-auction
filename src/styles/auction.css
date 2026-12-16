@@ -1711,3 +1711,511 @@ li.history-complete {
 .auction-squad-table .results-table-wrapper {
   margin-bottom: 20px;
 }
+
+/* ---- slimmer frame: the screen is shared on a TV, so space goes to content ---- */
+body {
+  padding: 8px;
+}
+
+.auction-container {
+  max-width: 1900px;
+}
+
+.auction-header {
+  padding: 10px 20px;
+}
+
+.auction-header h1 {
+  font-size: 22px;
+}
+
+.tag-name {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid currentColor;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0.7;
+}
+
+/* ---- auction stage ---- */
+.st-view {
+  padding: 12px;
+  display: grid;
+  gap: 12px;
+}
+
+.st-stage {
+  background: linear-gradient(135deg, #4c51bf 0%, #6b3fa0 100%);
+  color: white;
+  border-radius: 12px;
+  padding: 14px 22px 16px;
+}
+
+.st-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 13px;
+  opacity: 0.95;
+}
+
+.st-round {
+  background: rgba(255, 255, 255, 0.22);
+  padding: 3px 12px;
+  border-radius: 20px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.st-meta-right {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+
+.st-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(220px, 300px);
+  gap: 24px;
+  align-items: center;
+  padding: 10px 0 14px;
+}
+
+.st-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.8;
+}
+
+.st-player {
+  font-size: clamp(34px, 4.6vw, 76px);
+  font-weight: 800;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+
+.st-female {
+  font-size: 0.55em;
+  margin-left: 10px;
+  white-space: nowrap;
+}
+
+.st-bid {
+  text-align: center;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.st-amount {
+  font-size: clamp(40px, 5.4vw, 88px);
+  font-weight: 800;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-leader {
+  font-size: clamp(16px, 1.7vw, 26px);
+  font-weight: 700;
+  color: #86efac;
+}
+
+.st-leader.none {
+  color: inherit;
+  opacity: 0.75;
+  font-weight: 500;
+}
+
+.st-note {
+  margin-top: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.st-note.warn {
+  background: #fbbf24;
+  color: #3d2c00;
+  font-weight: 600;
+}
+
+.st-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.st-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  color: white;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.st-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.st-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.st-btn.small {
+  padding: 5px 10px;
+  font-size: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.st-btn.sell,
+.st-btn.bid,
+.st-btn.primary {
+  background: #059669;
+}
+
+.st-btn.primary {
+  font-size: 18px;
+  padding: 14px 28px;
+}
+
+.st-btn.pass {
+  background: #d97706;
+}
+
+.st-btn.bid {
+  width: 100%;
+  padding: 10px 8px;
+}
+
+.st-btn.bid:disabled {
+  background: #cbd5e1;
+  color: #475569;
+  opacity: 1;
+}
+
+.st-btn.bid.leading:disabled {
+  background: #047857;
+  color: white;
+}
+
+.st-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  opacity: 0.85;
+  cursor: pointer;
+}
+
+/* timer: one row across the stage, readable from the back of the room */
+.st-timer {
+  display: grid;
+  grid-template-columns: auto minmax(80px, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  background: rgba(0, 0, 0, 0.22);
+  border-radius: 10px;
+  padding: 8px 14px;
+}
+
+.st-timer.off {
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  padding: 6px 14px;
+}
+
+.st-timer-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.st-timer-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.9;
+}
+
+.st-timer-value {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  min-width: 68px;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-timer-bar {
+  height: 10px;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.st-timer-progress {
+  height: 100%;
+  background: white;
+  transition: width 0.2s linear;
+}
+
+.st-timer.warning .st-timer-value {
+  color: #fcd34d;
+}
+
+.st-timer.warning .st-timer-progress {
+  background: #fcd34d;
+}
+
+.st-timer.danger .st-timer-value {
+  color: #fca5a5;
+}
+
+.st-timer.danger .st-timer-progress {
+  background: #f87171;
+}
+
+.st-timer.paused .st-timer-value,
+.st-timer.paused .st-timer-progress {
+  opacity: 0.55;
+}
+
+.st-timer-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* held result between players */
+.st-result {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 18px 0 8px;
+}
+
+.st-result-word {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 4px 18px;
+  border-radius: 20px;
+  background: #059669;
+}
+
+.st-result-unsold .st-result-word,
+.st-result-void .st-result-word {
+  background: #d97706;
+}
+
+.st-result-detail {
+  font-size: clamp(16px, 1.8vw, 26px);
+  max-width: 900px;
+  line-height: 1.35;
+}
+
+/* one column per team: captain, money, bid button, squad */
+.st-teams {
+  display: grid;
+  gap: 10px;
+}
+
+.st-team {
+  background: white;
+  border: 2px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px;
+  min-width: 0;
+}
+
+.st-team.leading {
+  border-color: #059669;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
+}
+
+.st-team-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: #1e293b;
+}
+
+.st-team-name {
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.st-team-points {
+  font-size: clamp(20px, 2vw, 30px);
+  font-weight: 800;
+  color: #4c51bf;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-team-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: 12px;
+  color: #475569;
+  margin-bottom: 8px;
+}
+
+.st-team-facts .ok {
+  color: #047857;
+  font-weight: 700;
+}
+
+.st-team-facts .need {
+  color: #b45309;
+  font-weight: 700;
+}
+
+.st-team-block {
+  font-size: 11px;
+  line-height: 1.25;
+  color: #92400e;
+  min-height: 28px;
+  margin-top: 4px;
+}
+
+.st-squad {
+  list-style: none;
+  counter-reset: squad;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 4px;
+}
+
+.st-squad li {
+  counter-increment: squad;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+  color: #1e293b;
+  padding: 2px 0;
+  min-height: 22px;
+}
+
+.st-squad li::before {
+  content: counter(squad);
+  color: #94a3b8;
+  font-size: 11px;
+  min-width: 12px;
+}
+
+.st-squad li.empty {
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+.st-squad-name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.st-squad-price {
+  color: #64748b;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-waiting {
+  font-size: 13px;
+  color: #92400e;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 8px;
+  padding: 8px 12px;
+  line-height: 1.5;
+}
+
+.st-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(440px, 92vw);
+  background: white;
+  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  z-index: 20;
+}
+
+.st-drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid #e5e7eb;
+  color: #1e293b;
+}
+
+.st-drawer-head button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  color: #475569;
+}
+
+.st-drawer .history-list {
+  flex: 1;
+  max-height: none;
+  border: none;
+  border-radius: 0;
+}
+
+@media (max-width: 900px) {
+  .st-main {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .st-teams {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .st-timer {
+    grid-template-columns: 1fr;
+  }
+}

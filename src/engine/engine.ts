@@ -103,8 +103,13 @@ const canTakeAtBase = (t: Tournament, s: AuctionState, teamId: string, playerId:
 const anyTeamCanTake = (t: Tournament, s: AuctionState, playerId: string): boolean =>
   t.config.teams.some((team) => canTakeAtBase(t, s, team.id, playerId));
 
-const log = (s: AuctionState, kind: LogKind, text: string) => {
-  s.log.push({ kind, round: s.round, text });
+const log = (
+  s: AuctionState,
+  kind: LogKind,
+  text: string,
+  detail: { playerId?: string; teamId?: string; amount?: number } = {},
+) => {
+  s.log.push({ kind, round: s.round, text, ...detail });
 };
 
 /** Bring up the next player of the round, or close the round when none can be bid on. */
@@ -191,6 +196,7 @@ export const apply = (t: Tournament, prev: AuctionState, action: Action): ApplyR
           'void',
           `${player.name} voided: ${captainName(t, action.teamId)}'s raise to ${fmt(amount)} is over the ` +
             `${fmt(t.config.bidCap)} cap. Returns next round with no bids`,
+          { playerId: s.lot.playerId, teamId: action.teamId, amount },
         );
         openNextLot(t, s);
         return { ok: true, state: s };
@@ -209,7 +215,11 @@ export const apply = (t: Tournament, prev: AuctionState, action: Action): ApplyR
       const team = s.teams[bidderId];
       team.purchases.push({ playerId, price: bid, round: s.round });
       team.spent += bid;
-      log(s, 'sold', `${playerOf(t, playerId).name} sold to ${captainName(t, bidderId)} for ${fmt(bid)}`);
+      log(s, 'sold', `${playerOf(t, playerId).name} sold to ${captainName(t, bidderId)} for ${fmt(bid)}`, {
+        playerId,
+        teamId: bidderId,
+        amount: bid,
+      });
       openNextLot(t, s);
       return { ok: true, state: s };
     }
@@ -225,7 +235,7 @@ export const apply = (t: Tournament, prev: AuctionState, action: Action): ApplyR
         };
       }
       s.unsold.push(s.lot.playerId);
-      log(s, 'unsold', `${playerOf(t, s.lot.playerId).name} unsold, returns next round`);
+      log(s, 'unsold', `${playerOf(t, s.lot.playerId).name} unsold, returns next round`, { playerId: s.lot.playerId });
       openNextLot(t, s);
       return { ok: true, state: s };
     }

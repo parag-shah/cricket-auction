@@ -77,6 +77,10 @@ export interface LogEntry {
   kind: LogKind;
   round: number;
   text: string;
+  /** Set on entries that close a lot, so the screen can announce the outcome. */
+  playerId?: string;
+  teamId?: string;
+  amount?: number;
 }
 
 export type AuctionStatus = 'setup' | 'bidding' | 'roundEnd' | 'complete';

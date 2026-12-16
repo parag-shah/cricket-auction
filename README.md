@@ -34,6 +34,18 @@ year is a settings change, not a code change.
   it always comes back paused after a page reload or an undo.
 - **Undo** takes back the last action of any kind: a bid, a sale, a pass or a round start.
 
+## Auction screen
+
+Built to be shared on a TV: the player and current bid are large, each team has one column with its money, Bid
+button and squad, and everything fits on one screen for up to six teams. After a sale, pass or void the result
+stays on screen until the operator moves to the next player.
+
+Keyboard shortcuts: `1`-`9` bid for that team column, `Enter` sells to the leading bidder or moves to the next
+player, `Space` pauses or resumes the timer, `U` undoes the last action, `H` opens the history.
+
+In Setup, several players can be added at once by separating names with commas or new lines; add `(F)` after a
+name, or click a name in the list, to mark a female player.
+
 ## Data
 
 The whole tournament is saved in the browser on every change, including during setup.

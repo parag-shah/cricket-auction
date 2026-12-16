@@ -17,19 +17,23 @@ interface Props {
   onToggle: (enabled: boolean) => void;
 }
 
+const isTyping = (target: EventTarget | null) =>
+  target instanceof HTMLElement && target.closest('input, textarea, select') !== null;
+
 const BidTimer = ({ settings, lot, leader, startPaused, pauseToken, onExpire, onToggle }: Props) => {
   const fullMs = settings.seconds * 1000;
-  const [timer, send] = useReducer(timerReducer, initialTimer(fullMs, startPaused));
+  const pausedAtMount = useRef(startPaused).current;
+  const [timer, send] = useReducer(timerReducer, initialTimer(fullMs, pausedAtMount));
   const { enabled } = settings;
   const lotSeq = lot.seq;
   const tag = `${lot.seq}:${lot.bids.length}`;
 
   const firstLot = useRef(true);
   useEffect(() => {
-    const paused = firstLot.current && startPaused;
+    const paused = firstLot.current && pausedAtMount;
     firstLot.current = false;
     if (enabled) send({ type: 'newLot', now: Date.now(), fullMs, tag: `${lotSeq}:0`, paused });
-  }, [enabled, lotSeq, fullMs, startPaused]);
+  }, [enabled, lotSeq, fullMs, pausedAtMount]);
 
   useEffect(() => {
     send({ type: 'restart', now: Date.now(), fullMs, tag });
@@ -56,11 +60,25 @@ const BidTimer = ({ settings, lot, leader, startPaused, pauseToken, onExpire, on
     }
   }, [running, timer, tag, lotSeq, onExpire]);
 
+  // Space pauses and resumes
+  const status = timer.status;
+  useEffect(() => {
+    if (!enabled) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
+      e.preventDefault();
+      if (e.target instanceof HTMLElement) e.target.blur();
+      send({ type: status === 'running' ? 'pause' : 'resume', now: Date.now() });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [enabled, status]);
+
   if (!enabled) {
     return (
-      <div className="auction-timer off">
-        <span className="timer-label">Timer off</span>
-        <button onClick={() => onToggle(true)} className="timer-link">
+      <div className="st-timer off">
+        <span className="st-timer-label">Timer off</span>
+        <button onClick={() => onToggle(true)} className="st-link">
           Turn on {settings.seconds}s timer
         </button>
       </div>
@@ -68,38 +86,36 @@ const BidTimer = ({ settings, lot, leader, startPaused, pauseToken, onExpire, on
   }
 
   const seconds = Math.ceil(timer.remainingMs / 1000);
-  const { status } = timer;
+  const urgency = status !== 'running' ? '' : seconds <= 5 ? 'danger' : seconds <= 10 ? 'warning' : '';
 
   return (
-    <div className={`auction-timer ${status}`}>
-      <div className="timer-display">
-        <span className="timer-label">
+    <div className={`st-timer ${status} ${urgency}`}>
+      <div className="st-timer-readout">
+        <span className="st-timer-label">
           {status === 'running' && (leader ? `Sells to ${leader} in` : 'Passed to next round in')}
           {status === 'paused' && 'Timer paused'}
           {status === 'stopped' && 'Timer stopped for this player'}
         </span>
+        {status !== 'stopped' && <span className="st-timer-value">{seconds}s</span>}
+      </div>
+      <div className="st-timer-bar">
         {status !== 'stopped' && (
-          <span className={`timer-value ${status === 'running' && seconds <= 10 ? 'warning' : ''}`}>{seconds}s</span>
+          <div className="st-timer-progress" style={{ width: `${(timer.remainingMs / fullMs) * 100}%` }} />
         )}
       </div>
-      {status !== 'stopped' && (
-        <div className="timer-bar">
-          <div className="timer-progress" style={{ width: `${(timer.remainingMs / fullMs) * 100}%` }} />
-        </div>
-      )}
-      <div className="timer-controls">
+      <div className="st-timer-controls">
         {status === 'running' ? (
-          <button onClick={() => send({ type: 'pause', now: Date.now() })} className="timer-btn">
+          <button onClick={() => send({ type: 'pause', now: Date.now() })} className="st-btn small" title="Space">
             <Pause size={14} /> Pause
           </button>
         ) : (
-          <button onClick={() => send({ type: 'resume', now: Date.now() })} className="timer-btn">
+          <button onClick={() => send({ type: 'resume', now: Date.now() })} className="st-btn small" title="Space">
             <Play size={14} /> {status === 'paused' ? 'Resume' : 'Start'}
           </button>
         )}
         <button
           onClick={() => send({ type: 'stop', fullMs })}
-          className="timer-btn"
+          className="st-btn small"
           disabled={status === 'stopped'}
           title="Turn the timer off for this player"
         >
@@ -107,16 +123,16 @@ const BidTimer = ({ settings, lot, leader, startPaused, pauseToken, onExpire, on
         </button>
         <button
           onClick={() => send({ type: 'restart', now: Date.now(), fullMs, tag })}
-          className="timer-btn"
+          className="st-btn small"
           disabled={status === 'stopped'}
           title={`Back to ${settings.seconds} seconds`}
         >
           <RotateCcw size={14} /> Reset
         </button>
+        <button onClick={() => onToggle(false)} className="st-link">
+          Turn off
+        </button>
       </div>
-      <button onClick={() => onToggle(false)} className="timer-link">
-        Turn timer off
-      </button>
     </div>
   );
 };

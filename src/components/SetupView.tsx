@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Shuffle, Trash2 } from 'lucide-react';
 import { autoFemaleMin, femaleCount, newId, resolvedFemaleMin, shuffle, sortedTiers, validateSetup } from '../engine';
 import type { Config, Player } from '../engine';
-import { parsePlayerLine } from '../store';
+import { parsePlayerList } from '../store';
 import type { Store } from '../store';
 import NumberField from './NumberField';
 
@@ -26,12 +26,12 @@ const SetupView = ({ store, locked, onStart }: Props) => {
   const check = validateSetup(config, players);
   const females = femaleCount(players);
   const femaleMin = resolvedFemaleMin(config, players);
-  const bulkParsed = bulk.split('\n').map(parsePlayerLine).filter((p) => p !== null);
+  const bulkParsed = parsePlayerList(bulk);
 
   const addPlayer = () => {
-    const parsed = parsePlayerLine(name);
-    if (!parsed) return;
-    setPlayers([...players, { id: newId('p'), name: parsed.name, isFemale: female || parsed.isFemale }]);
+    const parsed = parsePlayerList(name);
+    if (parsed.length === 0) return;
+    setPlayers([...players, ...parsed.map((p) => ({ id: newId('p'), name: p.name, isFemale: female || p.isFemale }))]);
     setName('');
     setFemale(false);
   };
@@ -286,7 +286,7 @@ const SetupView = ({ store, locked, onStart }: Props) => {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && addPlayer()}
-                placeholder="Player name"
+                placeholder="Player name, or several separated by commas"
                 aria-label="Player name"
                 className="player-input"
               />
@@ -306,7 +306,7 @@ const SetupView = ({ store, locked, onStart }: Props) => {
               <textarea
                 value={bulk}
                 onChange={(e) => setBulk(e.target.value)}
-                placeholder={'One player per line. Add (F) after a name for female players.\nExample:\nRohit Sharma\nPriya Singh (F)'}
+                placeholder={'One player per line, or separated by commas. Add (F) after a name for female players.\nExample:\nRohit Sharma\nPriya Singh (F)'}
                 aria-label="Player list"
                 className="bulk-input"
                 rows={10}
@@ -325,19 +325,15 @@ const SetupView = ({ store, locked, onStart }: Props) => {
           <div className="players-list">
             {players.map((player) => (
               <div key={player.id} className={`player-tag ${player.isFemale ? 'female' : ''}`}>
-                <span>
-                  {player.name} {player.isFemale && '👩'}
-                </span>
                 <button
                   type="button"
-                  className={`tag-toggle ${player.isFemale ? 'on' : ''}`}
-                  aria-pressed={player.isFemale}
+                  className="tag-name"
                   onClick={() =>
                     setPlayers(players.map((p) => (p.id === player.id ? { ...p, isFemale: !p.isFemale } : p)))
                   }
-                  title={player.isFemale ? 'Female player: click to unmark' : 'Click to mark as a female player'}
+                  title={player.isFemale ? 'Click to unmark as female' : 'Click to mark as female'}
                 >
-                  F
+                  {player.name} {player.isFemale && '👩'}
                 </button>
                 <button
                   type="button"
@@ -351,9 +347,12 @@ const SetupView = ({ store, locked, onStart }: Props) => {
             ))}
           </div>
           {players.length > 0 && !locked && (
+            <p className="hint">Click a name to mark or unmark a female player.</p>
+          )}
+          {players.length > 0 && !locked && (
             <button
               type="button"
-              className="btn btn-outline btn-sm clear-players"
+              className="btn btn-outline btn-sm"
               onClick={() => window.confirm(`Remove all ${players.length} players?`) && setPlayers([])}
             >
               <Trash2 size={14} /> Remove all players
