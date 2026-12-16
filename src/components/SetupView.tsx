@@ -1,6 +1,16 @@
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Shuffle, Trash2 } from 'lucide-react';
-import { autoFemaleMin, femaleCount, newId, resolvedFemaleMin, shuffle, sortedTiers, validateSetup } from '../engine';
+import {
+  autoFemaleMin,
+  femaleCount,
+  newId,
+  nextTeamColor,
+  resolvedFemaleMin,
+  shuffle,
+  sortedTiers,
+  teamColor,
+  validateSetup,
+} from '../engine';
 import type { Config, Player } from '../engine';
 import { parsePlayerList } from '../store';
 import type { Store } from '../store';
@@ -200,6 +210,18 @@ const SetupView = ({ store, locked, onStart }: Props) => {
                 {config.teams.map((team, index) => (
                   <div key={team.id} className="captain-order-item">
                     <input
+                      type="color"
+                      className="color-input"
+                      value={teamColor(config, team.id)}
+                      aria-label={`Colour for ${team.captain || `captain ${index + 1}`}`}
+                      title="Team colour"
+                      onChange={(e) =>
+                        setConfig({
+                          teams: config.teams.map((t) => (t.id === team.id ? { ...t, color: e.target.value } : t)),
+                        })
+                      }
+                    />
+                    <input
                       type="text"
                       className="field-input"
                       value={team.captain}
@@ -226,7 +248,7 @@ const SetupView = ({ store, locked, onStart }: Props) => {
               <button
                 type="button"
                 className="btn btn-outline btn-sm"
-                onClick={() => setConfig({ teams: [...config.teams, { id: newId('t'), captain: '' }] })}
+                onClick={() => setConfig({ teams: [...config.teams, { id: newId('t'), captain: '', color: nextTeamColor(config) }] })}
               >
                 <Plus size={14} /> Add team
               </button>
@@ -242,7 +264,10 @@ const SetupView = ({ store, locked, onStart }: Props) => {
                 {config.assignmentOrder.map((teamId, index) => (
                   <div key={teamId} className="captain-order-item">
                     <span className="order-number">{index + 1}</span>
-                    <span className="captain-name">{captain(teamId)}</span>
+                    <span className="captain-name">
+                      <span className="team-dot" style={{ '--team': teamColor(config, teamId) } as React.CSSProperties} />
+                      {captain(teamId)}
+                    </span>
                     <button
                       type="button"
                       className="remove-btn"

@@ -11,6 +11,7 @@ import {
   nextBidVoids,
   openSlots,
   resolvedFemaleMin,
+  teamColor,
 } from '../engine';
 import type { LogEntry } from '../engine';
 import type { Store } from '../store';
@@ -77,7 +78,7 @@ const AuctionView = ({ store, startTimerPaused, onNextRound, onShowResults }: Pr
     [send, lotHasBidder],
   );
 
-  // keyboard: 1-9 bid, Enter sell / next player, U undo, H history (Space is the timer's)
+  // keyboard: 1-9 and 0 bid for the first ten teams, Enter sell / next player, U undo, H history (Space is the timer's)
   const keys = useRef<(e: KeyboardEvent) => void>(() => {});
   keys.current = (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -95,8 +96,8 @@ const AuctionView = ({ store, startTimerPaused, onNextRound, onShowResults }: Pr
       if (bidding && leader) return handled(), close('SELL');
       return;
     }
-    if (/^[1-9]$/.test(key) && bidding) {
-      const team = config.teams[Number(key) - 1];
+    if (/^[0-9]$/.test(key) && bidding) {
+      const team = config.teams[key === '0' ? 9 : Number(key) - 1];
       if (team && bidBlock(tournament, state, team.id) === null) {
         handled();
         bid(team.id);
@@ -108,6 +109,11 @@ const AuctionView = ({ store, startTimerPaused, onNextRound, onShowResults }: Pr
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+
+  const tint = (teamId: string | null | undefined) =>
+    ({ '--team': teamId ? teamColor(config, teamId) : undefined }) as React.CSSProperties;
+  const teamCount = config.teams.length;
+  const perRow = teamCount <= 6 ? teamCount : Math.ceil(teamCount / 2);
 
   const placed = Object.values(state.teams).reduce((n, team) => n + team.purchases.length, 0);
   const history = [...state.log].reverse();
@@ -145,7 +151,11 @@ const AuctionView = ({ store, startTimerPaused, onNextRound, onShowResults }: Pr
             <div className="st-result-detail">
               {outcome.kind === 'sold' && (
                 <>
-                  to <strong>{captainName(tournament, outcome.teamId ?? '')}</strong> for{' '}
+                  to{' '}
+                  <strong className="team-chip" style={tint(outcome.teamId)}>
+                    {captainName(tournament, outcome.teamId ?? '')}
+                  </strong>{' '}
+                  for{' '}
                   <strong>{outcome.amount?.toLocaleString()}</strong> points
                 </>
               )}
@@ -187,7 +197,10 @@ const AuctionView = ({ store, startTimerPaused, onNextRound, onShowResults }: Pr
               <div className="st-bid">
                 <div className="st-label">{leader ? 'Current bid' : 'Opening bid'}</div>
                 <div className="st-amount">{lot.bid.toLocaleString()}</div>
-                <div className={`st-leader ${leader ? '' : 'none'}`}>{leader ?? 'No bids yet'}</div>
+                <div className={`st-leader ${leader ? '' : 'none'}`}>
+                  {leader && <span className="team-dot" style={tint(lot.bidderId)} />}
+                  {leader ?? 'No bids yet'}
+                </div>
               </div>
 
               <div className="st-actions">
@@ -244,7 +257,10 @@ const AuctionView = ({ store, startTimerPaused, onNextRound, onShowResults }: Pr
         )}
       </div>
 
-      <div className="st-teams" style={{ gridTemplateColumns: `repeat(${config.teams.length}, minmax(0, 1fr))` }}>
+      <div
+        className={`st-teams ${teamCount > 6 ? 'compact' : ''}`}
+        style={{ gridTemplateColumns: `repeat(${perRow}, minmax(0, 1fr))` }}
+      >
         {config.teams.map((team, index) => {
           const purchases = state.teams[team.id]?.purchases ?? [];
           const slots = openSlots(tournament, state, team.id);
@@ -253,12 +269,13 @@ const AuctionView = ({ store, startTimerPaused, onNextRound, onShowResults }: Pr
           const need = femalesNeeded(tournament, state, team.id);
 
           return (
-            <div key={team.id} className={`st-team ${leading ? 'leading' : ''}`}>
+            <div key={team.id} className={`st-team ${leading ? 'leading' : ''}`} style={tint(team.id)}>
               <div className="st-team-head">
                 <span className="st-team-name" title={team.captain}>
-                  {team.captain}
+                  <span className="team-dot" />
+                  <span>{team.captain}</span>
                 </span>
-                {index < 9 && <kbd>{index + 1}</kbd>}
+                {index < 10 && <kbd>{(index + 1) % 10}</kbd>}
               </div>
               <div className="st-team-points">{budgetLeft(tournament, state, team.id).toLocaleString()}</div>
               <div className="st-team-facts">

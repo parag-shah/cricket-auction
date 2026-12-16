@@ -5,9 +5,11 @@ import {
   defaultConfig,
   initialState,
   maxBid,
+  nextTeamColor,
   nextBidAmount,
   replay,
   resolvedFemaleMin,
+  teamColor,
   validateSetup,
 } from './index';
 import type { Action, AuctionState, Config, Player, Tournament } from './index';
@@ -311,5 +313,22 @@ describe('setup checks', () => {
     expect(errors({ femaleMinPerTeam: 2 })).toMatch(/only allows 1/);
     expect(errors({}, [])).toMatch(/Add players/);
     expect(errors({}, [...makePlayers(2), { id: 'x', name: 'player 1', isFemale: false }])).toMatch(/Duplicate/);
+  });
+});
+
+describe('team colours', () => {
+  it('gives twelve teams twelve different colours, keeping any chosen in setup', () => {
+    let config = { ...defaultConfig(), teams: [{ id: 'a', captain: 'A', color: '#123456' }] };
+    for (let i = 0; i < 11; i++) {
+      config = { ...config, teams: [...config.teams, { id: `n${i}`, captain: `N${i}`, color: nextTeamColor(config) }] };
+    }
+    const colors = config.teams.map((t) => teamColor(config, t.id));
+    expect(colors[0]).toBe('#123456');
+    expect(new Set(colors).size).toBe(12);
+  });
+
+  it('falls back to the palette for teams saved before colours existed', () => {
+    const config = { ...defaultConfig(), teams: [{ id: 'a', captain: 'A' }, { id: 'b', captain: 'B' }] };
+    expect(teamColor(config, 'a')).not.toBe(teamColor(config, 'b'));
   });
 });

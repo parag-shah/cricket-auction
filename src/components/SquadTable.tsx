@@ -1,3 +1,4 @@
+import { teamColor } from '../engine';
 import type { AuctionState, Tournament } from '../engine';
 
 interface Props {
@@ -16,7 +17,13 @@ const SquadTable = ({ tournament, state }: Props) => {
           <tr>
             <th>Sr. No</th>
             {teams.map((team) => (
-              <th key={team.id}>{team.captain}</th>
+              <th
+                key={team.id}
+                className="team-col"
+                style={{ '--team': teamColor(tournament.config, team.id) } as React.CSSProperties}
+              >
+                {team.captain}
+              </th>
             ))}
           </tr>
         </thead>

@@ -1,6 +1,8 @@
 export interface Team {
   id: string;
   captain: string;
+  /** Identity colour shown on the team's column and results; a default is used when missing. */
+  color?: string;
 }
 
 /** From `from` points upward, each raise adds `step`. */

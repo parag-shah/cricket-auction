@@ -2,13 +2,30 @@ import type { Config, Player } from './types';
 
 const DEFAULT_TEAM_COUNT = 4;
 
+/** Twelve clearly different team colours, starting from the UST palette. All read on white and on the dark stage. */
+export const TEAM_COLORS = [
+  '#0097AC', '#FC6A59', '#881E87', '#01B27C', '#E3A008', '#2F6FDE',
+  '#D6336C', '#7A7480', '#9A5B2E', '#5B5BD6', '#7FAE12', '#C0392B',
+];
+
+export const teamColor = (config: Config, teamId: string): string => {
+  const index = config.teams.findIndex((t) => t.id === teamId);
+  return config.teams[index]?.color ?? TEAM_COLORS[Math.max(0, index) % TEAM_COLORS.length];
+};
+
+/** First palette colour no team is using yet. */
+export const nextTeamColor = (config: Config): string => {
+  const used = new Set(config.teams.map((t) => teamColor(config, t.id).toLowerCase()));
+  return TEAM_COLORS.find((c) => !used.has(c.toLowerCase())) ?? TEAM_COLORS[config.teams.length % TEAM_COLORS.length];
+};
+
 let idCounter = 0;
 export const newId = (prefix: string): string =>
   `${prefix}_${Date.now().toString(36)}_${(idCounter++).toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 export const defaultConfig = (): Config => {
   // placeholder names: captains change every year and are edited in Setup
-  const teams = Array.from({ length: DEFAULT_TEAM_COUNT }, (_, i) => ({ id: `t${i + 1}`, captain: `Captain ${i + 1}` }));
+  const teams = Array.from({ length: DEFAULT_TEAM_COUNT }, (_, i) => ({ id: `t${i + 1}`, captain: `Captain ${i + 1}`, color: TEAM_COLORS[i] }));
   return {
     title: 'Cricket Auction',
     teams,

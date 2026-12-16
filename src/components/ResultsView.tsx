@@ -1,5 +1,5 @@
 import { Download, FileSpreadsheet } from 'lucide-react';
-import { femalesOwned, resolvedFemaleMin } from '../engine';
+import { femalesOwned, resolvedFemaleMin, teamColor } from '../engine';
 import type { Store } from '../store';
 import SquadTable from './SquadTable';
 
@@ -27,7 +27,11 @@ const ResultsView = ({ store, onExport, onExportExcel, onNextRound }: Props) => 
           const teamState = state.teams[team.id] ?? { purchases: [], spent: 0 };
           const females = femalesOwned(tournament, state, team.id);
           return (
-            <div key={team.id} className="result-card">
+            <div
+              key={team.id}
+              className="result-card"
+              style={{ '--team': teamColor(config, team.id) } as React.CSSProperties}
+            >
               <h3>{team.captain}</h3>
               <div className="result-stats">
                 <div className="result-stat">

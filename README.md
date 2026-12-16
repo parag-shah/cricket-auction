@@ -40,7 +40,10 @@ Built to be shared on a TV: the player and current bid are large, each team has 
 button and squad, and everything fits on one screen for up to six teams. After a sale, pass or void the result
 stays on screen until the operator moves to the next player.
 
-Keyboard shortcuts: `1`-`9` bid for that team column, `Enter` sells to the leading bidder or moves to the next
+Each team has its own colour, chosen in Setup. Up to six teams sit in one row; seven to twelve use two rows of
+tighter columns, which may need scrolling on a small laptop.
+
+Keyboard shortcuts: `1`-`9` and `0` bid for the first ten team columns, `Enter` sells to the leading bidder or moves to the next
 player, `Space` pauses or resumes the timer, `U` undoes the last action, `H` opens the history.
 
 In Setup, several players can be added at once by separating names with commas or new lines; add `(F)` after a
