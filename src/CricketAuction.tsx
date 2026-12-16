@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { ChevronDown, Download, Upload, Plus, Trash2, RotateCw } from 'lucide-react';
+import { ChevronDown, Download, Upload, Plus, Trash2, RotateCw, RotateCcw, Pause, Play, Square } from 'lucide-react';
 import './CricketAuction.css';
 
 const CAPTAINS = [
@@ -13,40 +13,74 @@ const INITIAL_BUDGET = 100000;
 const BASE_PRICE = 5000;
 const MAX_PRICE = 30000;
 const TEAM_SIZE = 8;
+const BID_TIMER_SECONDS = 30;
 
-const getBidIncrement = (currentBid) => {
+type View = 'setup' | 'auction' | 'results';
+type TimerStatus = 'running' | 'paused' | 'stopped';
+
+interface Player {
+  id: number;
+  name: string;
+  isFemale: boolean;
+}
+
+interface TeamPlayer extends Player {
+  soldPrice: number;
+}
+
+interface Team {
+  players: TeamPlayer[];
+  budget: number;
+  hasFemaleMember: boolean;
+}
+
+type Teams = Record<string, Team>;
+
+interface SoldPlayer {
+  player: Player;
+  captain: string;
+  price: number;
+}
+
+interface BidHistoryEntry {
+  bid: number;
+  bidder: string;
+}
+
+const getBidIncrement = (currentBid: number): number => {
   if (currentBid >= 30000) return 3000;
   if (currentBid >= 20000) return 2000;
   return 1000;
 };
 
 const CricketAuction = () => {
-  const [players, setPlayers] = useState([]);
+  const [players, setPlayers] = useState<Player[]>([]);
   const [playerInput, setPlayerInput] = useState('');
   const [bulkInput, setBulkInput] = useState('');
   const [showBulkInput, setShowBulkInput] = useState(false);
-  const [auctionPool, setAuctionPool] = useState([]);
-  const [currentPlayerIndex, setCurrentPlayerIndex] = useState(null);
+  const [auctionPool, setAuctionPool] = useState<Player[]>([]);
+  const [currentPlayerIndex, setCurrentPlayerIndex] = useState<number | null>(null);
   const [currentBid, setCurrentBid] = useState(BASE_PRICE);
   const [currentBidder, setCurrentBidder] = useState('');
-  const [bids, setBids] = useState({});
-  const [teams, setTeams] = useState({});
-  const [unsoldPlayers, setUnsoldPlayers] = useState([]);
-  const [soldPlayers, setSoldPlayers] = useState([]);
-  const [view, setView] = useState('setup'); // setup, auction, results
+  const [, setBids] = useState<Record<string, number>>({});
+  const [teams, setTeams] = useState<Teams>({});
+  const [unsoldPlayers, setUnsoldPlayers] = useState<Player[]>([]);
+  const [soldPlayers, setSoldPlayers] = useState<SoldPlayer[]>([]);
+  const [view, setView] = useState<View>('setup');
   const [showAuctionDetails, setShowAuctionDetails] = useState(true);
   const [round, setRound] = useState(1);
   const [captainOrder, setCaptainOrder] = useState([...CAPTAINS]);
   const [nextAutoBidCaptainIndex, setNextAutoBidCaptainIndex] = useState(0);
   const [showCaptainOrderSetup, setShowCaptainOrderSetup] = useState(true);
-  const [bidHistory, setBidHistory] = useState([]);
-  const [showRemainingPlayers, setShowRemainingPlayers] = useState(false);
-  const [auctionTimer, setAuctionTimer] = useState(30);
-  const autoCompleteRef = useRef(false);
+  const [bidHistory, setBidHistory] = useState<BidHistoryEntry[]>([]);
+  const [timerEnabled, setTimerEnabled] = useState(false);
+  const [auctionTimer, setAuctionTimer] = useState(BID_TIMER_SECONDS);
+  const [timerStatus, setTimerStatus] = useState<TimerStatus>('running');
+  const timerPlayerKeyRef = useRef<string | null>(null);
 
   // Initialize teams and budgets
   useEffect(() => {
-    const initialTeams = {};
+    const initialTeams: Teams = {};
     CAPTAINS.forEach((captain) => {
       initialTeams[captain] = {
         players: [],
@@ -66,8 +100,8 @@ const CricketAuction = () => {
         setPlayers(data.players || []);
 
         // Filter out sold players from auction pool
-        const soldPlayerIds = new Set((data.soldPlayers || []).map((sp) => sp.player.id));
-        const filteredAuctionPool = (data.auctionPool || []).filter((p) => !soldPlayerIds.has(p.id));
+        const soldPlayerIds = new Set((data.soldPlayers || []).map((sp: SoldPlayer) => sp.player.id));
+        const filteredAuctionPool = (data.auctionPool || []).filter((p: Player) => !soldPlayerIds.has(p.id));
         setAuctionPool(filteredAuctionPool);
 
         setTeams(data.teams || {});
@@ -85,6 +119,7 @@ const CricketAuction = () => {
         if (data.nextAutoBidCaptainIndex !== undefined) {
           setNextAutoBidCaptainIndex(data.nextAutoBidCaptainIndex);
         }
+        setTimerEnabled(Boolean(data.timerEnabled));
       } catch (e) {
         console.error('Failed to load data', e);
       }
@@ -107,9 +142,10 @@ const CricketAuction = () => {
       bidHistory,
       captainOrder,
       nextAutoBidCaptainIndex,
+      timerEnabled,
     };
     localStorage.setItem('cricketAuctionData', JSON.stringify(dataToSave));
-  }, [players, auctionPool, teams, soldPlayers, unsoldPlayers, round, view, currentPlayerIndex, currentBid, currentBidder, bidHistory, captainOrder, nextAutoBidCaptainIndex]);
+  }, [players, auctionPool, teams, soldPlayers, unsoldPlayers, round, view, currentPlayerIndex, currentBid, currentBidder, bidHistory, captainOrder, nextAutoBidCaptainIndex, timerEnabled]);
 
   useEffect(() => {
     if (view === 'auction' || view === 'results') {
@@ -117,36 +153,58 @@ const CricketAuction = () => {
     }
   }, [view, teams, soldPlayers, unsoldPlayers, auctionPool, round, currentBid, currentBidder, bidHistory, currentPlayerIndex, saveData]);
 
-  // Auction timer - 30 seconds to complete bid
+  // Optional bid timer. A new player restarts it; every bid (or undo) gives a
+  // fresh 30 seconds. Pause is kept across bids, Stop lasts for the current player.
+  const currentPlayer = currentPlayerIndex === null ? undefined : auctionPool[currentPlayerIndex];
+  const currentPlayerId = currentPlayer?.id;
+  const timerPlayerKey = `${round}:${currentPlayerId}`;
+
   useEffect(() => {
-    if (view !== 'auction' || auctionPool.length === 0) return;
+    setAuctionTimer(BID_TIMER_SECONDS);
+    if (timerPlayerKeyRef.current !== timerPlayerKey) {
+      timerPlayerKeyRef.current = timerPlayerKey;
+      setTimerStatus('running');
+    }
+  }, [timerPlayerKey, currentBid, currentBidder]);
 
-    setAuctionTimer(30);
-    autoCompleteRef.current = false;
+  const timerActive =
+    timerEnabled && view === 'auction' && currentPlayerId !== undefined && timerStatus === 'running';
 
+  useEffect(() => {
+    if (!timerActive) return;
     const interval = setInterval(() => {
-      setAuctionTimer((prev) => {
-        if (prev <= 1 && !autoCompleteRef.current) {
-          autoCompleteRef.current = true;
-          // Time's up - auto-complete auction
-          if (currentBidder) {
-            // Sell to last bidder
-            setTimeout(() => sellPlayer(), 0);
-          } else {
-            // No bids - mark unsold
-            setTimeout(() => declareUnsold(), 0);
-          }
-        }
-        return Math.max(prev - 1, 0);
-      });
+      setAuctionTimer((prev) => Math.max(prev - 1, 0));
     }, 1000);
-
     return () => clearInterval(interval);
-  }, [currentPlayerIndex, view, auctionPool.length, currentBidder]);
+  }, [timerActive]);
+
+  // Time's up: sell to the leading bidder, or mark unsold if nobody bid
+  useEffect(() => {
+    if (!timerActive || auctionTimer > 0) return;
+    if (currentBidder) {
+      sellPlayer();
+    } else {
+      declareUnsold();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timerActive, auctionTimer]);
+
+  const toggleTimerEnabled = () => {
+    setAuctionTimer(BID_TIMER_SECONDS);
+    setTimerStatus('running');
+    setTimerEnabled(!timerEnabled);
+  };
+
+  const resetTimer = () => setAuctionTimer(BID_TIMER_SECONDS);
+
+  const stopTimer = () => {
+    setTimerStatus('stopped');
+    setAuctionTimer(BID_TIMER_SECONDS);
+  };
 
   const addPlayer = () => {
     if (!playerInput.trim()) return;
-    const newPlayer = {
+    const newPlayer: Player = {
       id: Date.now(),
       name: playerInput.trim(),
       isFemale: playerInput.includes('👩') || playerInput.includes('(F)'),
@@ -158,7 +216,7 @@ const CricketAuction = () => {
   const addBulkPlayers = () => {
     if (!bulkInput.trim()) return;
     const lines = bulkInput.split('\n');
-    const newPlayers = [];
+    const newPlayers: Player[] = [];
 
     lines.forEach((line) => {
       const trimmed = line.trim();
@@ -176,14 +234,11 @@ const CricketAuction = () => {
     setShowBulkInput(false);
   };
 
-  const removePlayer = (id) => {
+  const removePlayer = (id: number) => {
     setPlayers(players.filter((p) => p.id !== id));
   };
 
   const startAuction = () => {
-    const femaleCount = players.filter((p) => p.isFemale).length;
-    const maleCount = players.length - femaleCount;
-
     setAuctionPool([...players].sort(() => Math.random() - 0.5));
     setCurrentPlayerIndex(0);
     setCurrentBid(BASE_PRICE);
@@ -203,9 +258,7 @@ const CricketAuction = () => {
     setCurrentBidder('');
   };
 
-  const placeBid = (captain) => {
-    const currentPlayer = auctionPool[currentPlayerIndex];
-
+  const placeBid = (captain: string) => {
     const nextBid = currentBid + getBidIncrement(currentBid);
     const playersNeeded = TEAM_SIZE - 1 - teams[captain].players.length; // -1 for captain
     const minBudgetNeeded = Math.max(0, (playersNeeded - 1) * BASE_PRICE); // Allow 1 more player at base price
@@ -325,7 +378,8 @@ const CricketAuction = () => {
     setCaptainOrder(shuffled);
   };
 
-  const autoAssignInitialBid = (poolLength) => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const autoAssignInitialBid = (poolLength: number) => {
     if (round <= 1 || poolLength === 0) return;
 
     const autoBidCaptain = captainOrder[nextAutoBidCaptainIndex % CAPTAINS.length];
@@ -377,7 +431,7 @@ const CricketAuction = () => {
       setSoldPlayers([]);
       setUnsoldPlayers([]);
       setRound(1);
-      const initialTeams = {};
+      const initialTeams: Teams = {};
       CAPTAINS.forEach((captain) => {
         initialTeams[captain] = {
           players: [],
@@ -391,14 +445,14 @@ const CricketAuction = () => {
     }
   };
 
-  const importData = (event) => {
+  const importData = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
     const reader = new FileReader();
     reader.onload = (e) => {
       try {
-        const data = JSON.parse(e.target?.result);
+        const data = JSON.parse(String(e.target?.result));
         setTeams(data.teams || {});
         setSoldPlayers(data.soldPlayers || []);
         setUnsoldPlayers(data.unsoldPlayers || []);
@@ -509,7 +563,7 @@ const CricketAuction = () => {
                   onChange={(e) => setBulkInput(e.target.value)}
                   placeholder="Paste player list (one per line). Use 👩 or (F) to mark female associates&#10;Example:&#10;Virat Kohli&#10;Anushka Sharma 👩&#10;Rohit Sharma&#10;Priya Singh (F)"
                   className="bulk-input"
-                  rows="10"
+                  rows={10}
                 />
                 <div className="bulk-actions">
                   <button onClick={addBulkPlayers} className="btn btn-success">
@@ -560,9 +614,20 @@ const CricketAuction = () => {
                 <li>✅ Team Size: 8 Players (1 Captain + 7 Auctioned)</li>
                 <li>✅ Max Bid Price: 50,000 Points</li>
                 <li>✅ Female Associate Required: Yes (1 per team)</li>
-                <li>📊 Bid Increments: 1,000 (≤20k) → 2,000 (≤30k) → 3,000 (>30k)</li>
+                <li>📊 Bid Increments: 1,000 (≤20k) → 2,000 (≤30k) → 3,000 (&gt;30k)</li>
               </ul>
             </div>
+
+            <label className="timer-option">
+              <input type="checkbox" checked={timerEnabled} onChange={toggleTimerEnabled} />
+              <span>
+                <strong>Use {BID_TIMER_SECONDS}s bid timer</strong>
+                <small>
+                  Each bid restarts a {BID_TIMER_SECONDS}-second countdown. When it runs out the player is sold to
+                  the leading bidder, or marked unsold if there are no bids. Leave off to close every player manually.
+                </small>
+              </span>
+            </label>
 
             <button onClick={startAuction} className="btn btn-success btn-lg">
               Start Auction
@@ -579,8 +644,8 @@ const CricketAuction = () => {
                 <div className="round-badge">Round {round}</div>
                 <div className="pool-info">{auctionPool.length} players in pool</div>
                 <div className="player-name">
-                  {auctionPool[currentPlayerIndex]?.name}
-                  {auctionPool[currentPlayerIndex]?.isFemale && <span className="female-badge">👩</span>}
+                  {currentPlayer?.name}
+                  {currentPlayer?.isFemale && <span className="female-badge">👩</span>}
                 </div>
                 <div className="current-bid-display">
                   <div className="bid-label">Current Bid</div>
@@ -590,17 +655,64 @@ const CricketAuction = () => {
                   </div>
                 </div>
 
-                <div className="auction-timer">
-                  <div className="timer-display">
-                    <span className="timer-label">Auto-Complete in</span>
-                    <span className={`timer-value ${auctionTimer <= 10 ? 'warning' : ''}`}>
-                      {auctionTimer}s
-                    </span>
+                {timerEnabled ? (
+                  <div className={`auction-timer ${timerStatus}`}>
+                    <div className="timer-display">
+                      <span className="timer-label">
+                        {timerStatus === 'running' && (currentBidder ? `Sells to ${currentBidder} in` : 'Unsold in')}
+                        {timerStatus === 'paused' && 'Timer paused'}
+                        {timerStatus === 'stopped' && 'Timer stopped for this player'}
+                      </span>
+                      {timerStatus !== 'stopped' && (
+                        <span className={`timer-value ${timerStatus === 'running' && auctionTimer <= 10 ? 'warning' : ''}`}>
+                          {auctionTimer}s
+                        </span>
+                      )}
+                    </div>
+                    {timerStatus !== 'stopped' && (
+                      <div className="timer-bar">
+                        <div className="timer-progress" style={{ width: `${(auctionTimer / BID_TIMER_SECONDS) * 100}%` }}></div>
+                      </div>
+                    )}
+                    <div className="timer-controls">
+                      {timerStatus === 'running' ? (
+                        <button onClick={() => setTimerStatus('paused')} className="timer-btn" title="Pause the countdown">
+                          <Pause size={14} /> Pause
+                        </button>
+                      ) : (
+                        <button onClick={() => setTimerStatus('running')} className="timer-btn" title="Start the countdown">
+                          <Play size={14} /> {timerStatus === 'paused' ? 'Resume' : 'Start'}
+                        </button>
+                      )}
+                      <button
+                        onClick={stopTimer}
+                        className="timer-btn"
+                        disabled={timerStatus === 'stopped'}
+                        title="Turn the timer off for this player"
+                      >
+                        <Square size={14} /> Stop
+                      </button>
+                      <button
+                        onClick={resetTimer}
+                        className="timer-btn"
+                        disabled={timerStatus === 'stopped'}
+                        title={`Back to ${BID_TIMER_SECONDS} seconds`}
+                      >
+                        <RotateCcw size={14} /> Reset
+                      </button>
+                    </div>
+                    <button onClick={toggleTimerEnabled} className="timer-link">
+                      Turn timer off
+                    </button>
                   </div>
-                  <div className="timer-bar">
-                    <div className="timer-progress" style={{ width: `${(auctionTimer / 30) * 100}%` }}></div>
+                ) : (
+                  <div className="auction-timer off">
+                    <span className="timer-label">Timer off</span>
+                    <button onClick={toggleTimerEnabled} className="timer-link">
+                      Turn on {BID_TIMER_SECONDS}s timer
+                    </button>
                   </div>
-                </div>
+                )}
 
                 <div className="action-buttons">
                   <button onClick={pickRandomPlayer} className="btn btn-outline">
@@ -686,7 +798,6 @@ const CricketAuction = () => {
             <div className="auction-right-panel">
               <div className="captains-grid">
                 {captainOrder.map((captain) => {
-                  const currentPlayer = auctionPool[currentPlayerIndex];
                   const playersNeeded = TEAM_SIZE - 1 - teams[captain].players.length;
                   const minBudgetNeeded = Math.max(0, (playersNeeded - 1) * BASE_PRICE);
                   const availableBudget = teams[captain].budget - minBudgetNeeded;

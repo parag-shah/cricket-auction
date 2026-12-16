@@ -24,11 +24,11 @@ npm install lucide-react
 
 ### Step 4: Copy Files
 Copy these files into `src/` folder:
-- `CricketAuction.jsx`
+- `CricketAuction.tsx`
 - `CricketAuction.css`
-- `App.jsx`
+- `App.tsx`
 - `App.css`
-- `index.jsx` → Keep as is or replace `index.js`
+- `index.tsx` → Keep as is or replace `index.js`
 
 ### Step 5: Run
 ```bash

@@ -49,11 +49,11 @@ npx create-react-app cricket-auction
 cd cricket-auction
 
 # Step 2: Copy files into src folder
-cp CricketAuction.jsx src/
+cp CricketAuction.tsx src/
 cp CricketAuction.css src/
-cp App.jsx src/
+cp App.tsx src/
 cp App.css src/
-cp index.jsx src/
+cp index.tsx src/
 
 # Step 3: Install lucide-react for icons
 npm install lucide-react
@@ -76,13 +76,13 @@ npm install
 npm install lucide-react
 
 # Step 3: Copy component files
-cp ../CricketAuction.jsx src/
+cp ../CricketAuction.tsx src/
 cp ../CricketAuction.css src/
-cp ../App.jsx src/
+cp ../App.tsx src/
 cp ../App.css src/
-cp ../index.jsx src/
+cp ../index.tsx src/
 
-# Step 4: Update main.jsx to use index.jsx structure
+# Step 4: Update main.jsx to use index.tsx structure
 
 # Step 5: Start dev server
 npm run dev
@@ -169,12 +169,12 @@ npm run dev
 ```
 cricket-auction/
 ├── src/
-│   ├── CricketAuction.jsx      # Main component
+│   ├── CricketAuction.tsx      # Main component
 │   ├── CricketAuction.css      # Styles
-│   ├── App.jsx                 # App wrapper
+│   ├── App.tsx                 # App wrapper
 │   ├── App.css                 # App styles
-│   ├── index.jsx               # React entry point
-│   └── App.test.jsx            # (Optional tests)
+│   ├── index.tsx               # React entry point
+│   └── App.test.tsx            # (Optional tests)
 ├── public/
 │   └── index.html              # HTML template
 ├── package.json

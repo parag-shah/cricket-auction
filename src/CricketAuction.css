@@ -743,6 +743,89 @@ body {
   transition: width 0.1s linear;
 }
 
+.auction-timer.paused .timer-value,
+.auction-timer.paused .timer-progress {
+  opacity: 0.5;
+}
+
+.auction-timer.off {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.timer-controls {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.timer-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.timer-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.timer-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.timer-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font-size: 12px;
+  opacity: 0.8;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.auction-timer:not(.off) .timer-link {
+  display: block;
+  margin: 10px auto 0;
+}
+
+.timer-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 20px 0;
+  padding: 14px 16px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.timer-option input {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+}
+
+.timer-option small {
+  display: block;
+  margin-top: 4px;
+  color: #666;
+  line-height: 1.4;
+}
+
 .action-buttons {
   display: flex;
   flex-direction: column;

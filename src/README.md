@@ -136,11 +136,11 @@ npm start
 
 ```
 cricket-auction/
-├── CricketAuction.jsx        # Main auction component (600+ lines)
+├── CricketAuction.tsx        # Main auction component (600+ lines)
 ├── CricketAuction.css        # Comprehensive styling
-├── App.jsx                   # App wrapper
+├── App.tsx                   # App wrapper
 ├── App.css                   # App styles
-├── index.jsx                 # React entry point
+├── index.tsx                 # React entry point
 ├── public_index.html         # HTML template
 ├── package.json              # Dependencies
 ├── SETUP_GUIDE.md            # Detailed setup (recommended first read)

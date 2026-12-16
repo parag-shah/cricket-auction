@@ -1,4 +1,4 @@
-import CricketAuction from './CricketAuction.jsx';
+import CricketAuction from './CricketAuction';
 
 function App() {
   return <CricketAuction />;
