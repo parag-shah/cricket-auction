@@ -1,0 +1,468 @@
+{
+    "players": [
+        {
+            "id": 1791886456875.769,
+            "name": "Aakanksha Mathur (F)",
+            "isFemale": true
+        },
+        {
+            "id": 1791886456875.1318,
+            "name": "Abhishek Kansara (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.8755,
+            "name": "Achal Zala (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.0107,
+            "name": "Adarsh Vachhani (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.7815,
+            "name": "Anand Shah (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.7693,
+            "name": "Anurag Shah (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.8684,
+            "name": "Ashna Asrani (F)",
+            "isFemale": true
+        },
+        {
+            "id": 1791886456875.8325,
+            "name": "Ashvin Dhameliya (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.8892,
+            "name": "Darshan Barodia (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.0225,
+            "name": "Dipen Sisodiya (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.618,
+            "name": "Gaurav Sanghavi (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.0718,
+            "name": "Gautam Rathod (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.2297,
+            "name": "Harsh Shah (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.4087,
+            "name": "Haresh Patel (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.9287,
+            "name": "Hitesh Tekwani (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.1694,
+            "name": "Jaimik Shah (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.825,
+            "name": "Jitendra Aswani (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.9998,
+            "name": "Kailesh Prajapati (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.0227,
+            "name": "Kumar Iyer (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.282,
+            "name": "Mukesh Lakum (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.34,
+            "name": "Naman Shah (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.803,
+            "name": "Nidhi Shah (F)",
+            "isFemale": true
+        },
+        {
+            "id": 1791886456875.9287,
+            "name": "Nilesh Shah (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.3228,
+            "name": "Vrushank Pambhar (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.1702,
+            "name": "Parag Shah (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.4824,
+            "name": "Pragya Asawat (F)",
+            "isFemale": true
+        },
+        {
+            "id": 1791886456875.8308,
+            "name": "Sagar Kothadiya (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.079,
+            "name": "Vivek Zalariya (M)",
+            "isFemale": false
+        }
+    ],
+    "auctionPool": [],
+    "teams": {
+        "Vijay Delvadiya": {
+            "players": [
+                {
+                    "id": 1791886456875.8325,
+                    "name": "Ashvin Dhameliya (M)",
+                    "isFemale": false,
+                    "soldPrice": 13000
+                },
+                {
+                    "id": 1791886456875.803,
+                    "name": "Nidhi Shah (F)",
+                    "isFemale": true,
+                    "soldPrice": 9000
+                },
+                {
+                    "id": 1791886456875.0227,
+                    "name": "Kumar Iyer (M)",
+                    "isFemale": false,
+                    "soldPrice": 16000
+                }
+            ],
+            "budget": 62000,
+            "hasFemaleMember": true
+        },
+        "Bhagirath Chavda": {
+            "players": [
+                {
+                    "id": 1791886456875.0225,
+                    "name": "Dipen Sisodiya (M)",
+                    "isFemale": false,
+                    "soldPrice": 15000
+                },
+                {
+                    "id": 1791886456875.769,
+                    "name": "Aakanksha Mathur (F)",
+                    "isFemale": true,
+                    "soldPrice": 19000
+                },
+                {
+                    "id": 1791886456875.9287,
+                    "name": "Hitesh Tekwani (M)",
+                    "isFemale": false,
+                    "soldPrice": 30000
+                }
+            ],
+            "budget": 36000,
+            "hasFemaleMember": true
+        },
+        "Gaurav Patel": {
+            "players": [
+                {
+                    "id": 1791886456875.7815,
+                    "name": "Anand Shah (M)",
+                    "isFemale": false,
+                    "soldPrice": 6000
+                },
+                {
+                    "id": 1791886456875.1318,
+                    "name": "Abhishek Kansara (M)",
+                    "isFemale": false,
+                    "soldPrice": 8000
+                },
+                {
+                    "id": 1791886456875.0107,
+                    "name": "Adarsh Vachhani (M)",
+                    "isFemale": false,
+                    "soldPrice": 10000
+                },
+                {
+                    "id": 1791886456875.8684,
+                    "name": "Ashna Asrani (F)",
+                    "isFemale": true,
+                    "soldPrice": 5000
+                }
+            ],
+            "budget": 71000,
+            "hasFemaleMember": true
+        },
+        "Pratik Jain": {
+            "players": [
+                {
+                    "id": 1791886456875.079,
+                    "name": "Vivek Zalariya (M)",
+                    "isFemale": false,
+                    "soldPrice": 10000
+                },
+                {
+                    "id": 1791886456875.8892,
+                    "name": "Darshan Barodia (M)",
+                    "isFemale": false,
+                    "soldPrice": 22000
+                },
+                {
+                    "id": 1791886456875.4824,
+                    "name": "Pragya Asawat (F)",
+                    "isFemale": true,
+                    "soldPrice": 6000
+                },
+                {
+                    "id": 1791886456875.34,
+                    "name": "Naman Shah (M)",
+                    "isFemale": false,
+                    "soldPrice": 20000
+                }
+            ],
+            "budget": 42000,
+            "hasFemaleMember": true
+        }
+    },
+    "soldPlayers": [
+        {
+            "player": {
+                "id": 1791886456875.8325,
+                "name": "Ashvin Dhameliya (M)",
+                "isFemale": false
+            },
+            "captain": "Vijay Delvadiya",
+            "price": 13000
+        },
+        {
+            "player": {
+                "id": 1791886456875.7815,
+                "name": "Anand Shah (M)",
+                "isFemale": false
+            },
+            "captain": "Gaurav Patel",
+            "price": 6000
+        },
+        {
+            "player": {
+                "id": 1791886456875.803,
+                "name": "Nidhi Shah (F)",
+                "isFemale": true
+            },
+            "captain": "Vijay Delvadiya",
+            "price": 9000
+        },
+        {
+            "player": {
+                "id": 1791886456875.079,
+                "name": "Vivek Zalariya (M)",
+                "isFemale": false
+            },
+            "captain": "Pratik Jain",
+            "price": 10000
+        },
+        {
+            "player": {
+                "id": 1791886456875.1318,
+                "name": "Abhishek Kansara (M)",
+                "isFemale": false
+            },
+            "captain": "Gaurav Patel",
+            "price": 8000
+        },
+        {
+            "player": {
+                "id": 1791886456875.0225,
+                "name": "Dipen Sisodiya (M)",
+                "isFemale": false
+            },
+            "captain": "Bhagirath Chavda",
+            "price": 15000
+        },
+        {
+            "player": {
+                "id": 1791886456875.0107,
+                "name": "Adarsh Vachhani (M)",
+                "isFemale": false
+            },
+            "captain": "Gaurav Patel",
+            "price": 10000
+        },
+        {
+            "player": {
+                "id": 1791886456875.8892,
+                "name": "Darshan Barodia (M)",
+                "isFemale": false
+            },
+            "captain": "Pratik Jain",
+            "price": 22000
+        },
+        {
+            "player": {
+                "id": 1791886456875.4824,
+                "name": "Pragya Asawat (F)",
+                "isFemale": true
+            },
+            "captain": "Pratik Jain",
+            "price": 6000
+        },
+        {
+            "player" : {
+                "id": 1791886456875.0227,
+                "name": "Kumar Iyer (M)",
+                "isFemale": false
+            },
+            "captain": "Vijay Delvadiya",
+            "price": 16000
+        },
+        {
+            "player" : {
+                "id": 1791886456875.769,
+                "name": "Aakanksha Mathur (F)",
+                "isFemale": true
+            },
+            "captain": "Bhagirath Chavda",
+            "price": 19000
+        },
+        {
+            "player" : {
+                "id": 1791886456875.8684,
+                "name": "Ashna Asrani (F)",
+                "isFemale": true
+            },
+            "captain": "Gaurav Patel",
+            "price": 5000
+        },
+        {
+            "player" : {
+                "id": 1791886456875.9287,
+                "name": "Hitesh Tekwani (M)",
+                "isFemale": false
+            },
+            "captain": "Bhagirath Chavda",
+            "price": 30000
+        },
+        {
+            "player": {
+                "id": 1791886456875.34,
+                "name": "Naman Shah (M)",
+                "isFemale": false
+            },
+            "captain": "Pratik Jain",
+            "price": 20000
+        }
+    ],
+    "unsoldPlayers": [
+        {
+            "id": 1791886456875.9287,
+            "name": "Nilesh Shah (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.282,
+            "name": "Mukesh Lakum (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.1702,
+            "name": "Parag Shah (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.8308,
+            "name": "Sagar Kothadiya (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.9998,
+            "name": "Kailesh Prajapati (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.0718,
+            "name": "Gautam Rathod (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.825,
+            "name": "Jitendra Aswani (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.1694,
+            "name": "Jaimik Shah (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.8755,
+            "name": "Achal Zala (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.7693,
+            "name": "Anurag Shah (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.618,
+            "name": "Gaurav Sanghavi (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.3228,
+            "name": "Vrushank Pambhar (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.4087,
+            "name": "Haresh Patel (M)",
+            "isFemale": false
+        },
+        {
+            "id": 1791886456875.2297,
+            "name": "Harsh Shah (M)",
+            "isFemale": false
+        }
+    ],
+    "round": 1,
+    "view": "auction",
+    "currentPlayerIndex": 0,
+    "currentBid": 5000,
+    "currentBidder": "",
+    "bidHistory": [],
+    "captainOrder": [
+        "Vijay Delvadiya",
+        "Gaurav Patel",
+        "Pratik Jain",
+        "Bhagirath Chavda"
+    ],
+    "nextAutoBidCaptainIndex": 0
+}

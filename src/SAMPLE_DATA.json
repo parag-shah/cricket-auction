@@ -1,0 +1,210 @@
+{
+  "round": 1,
+  "teams": {
+    "Vijay Delvadiya": {
+      "players": [
+        {
+          "id": 1697241600001,
+          "name": "Rajesh Kumar",
+          "isFemale": false,
+          "soldPrice": 12000
+        },
+        {
+          "id": 1697241600002,
+          "name": "Priya Sharma 👩",
+          "isFemale": true,
+          "soldPrice": 8500
+        },
+        {
+          "id": 1697241600003,
+          "name": "Amit Verma",
+          "isFemale": false,
+          "soldPrice": 15000
+        },
+        {
+          "id": 1697241600004,
+          "name": "Arun Singh",
+          "isFemale": false,
+          "soldPrice": 11000
+        },
+        {
+          "id": 1697241600005,
+          "name": "Deepak Patel",
+          "isFemale": false,
+          "soldPrice": 13500
+        },
+        {
+          "id": 1697241600006,
+          "name": "Nikhil Joshi",
+          "isFemale": false,
+          "soldPrice": 9500
+        },
+        {
+          "id": 1697241600007,
+          "name": "Rohan Gupta",
+          "isFemale": false,
+          "soldPrice": 14000
+        }
+      ],
+      "budget": 16500,
+      "hasFemaleMember": true
+    },
+    "Bhagirath Chavda": {
+      "players": [
+        {
+          "id": 1697241600008,
+          "name": "Vikram Singh",
+          "isFemale": false,
+          "soldPrice": 18000
+        },
+        {
+          "id": 1697241600009,
+          "name": "Neha Reddy 👩",
+          "isFemale": true,
+          "soldPrice": 9000
+        },
+        {
+          "id": 1697241600010,
+          "name": "Sameer Khan",
+          "isFemale": false,
+          "soldPrice": 14500
+        },
+        {
+          "id": 1697241600011,
+          "name": "Harish Rout",
+          "isFemale": false,
+          "soldPrice": 12000
+        },
+        {
+          "id": 1697241600012,
+          "name": "Saurav Dash",
+          "isFemale": false,
+          "soldPrice": 10500
+        },
+        {
+          "id": 1697241600013,
+          "name": "Arjun Kumar",
+          "isFemale": false,
+          "soldPrice": 16500
+        },
+        {
+          "id": 1697241600014,
+          "name": "Manish Rao",
+          "isFemale": false,
+          "soldPrice": 13000
+        }
+      ],
+      "budget": 6500,
+      "hasFemaleMember": true
+    },
+    "Gaurav Patel": {
+      "players": [
+        {
+          "id": 1697241600015,
+          "name": "Sanjay Nair",
+          "isFemale": false,
+          "soldPrice": 11000
+        },
+        {
+          "id": 1697241600016,
+          "name": "Anjali Singh 👩",
+          "isFemale": true,
+          "soldPrice": 7500
+        },
+        {
+          "id": 1697241600017,
+          "name": "Tarun Kumar",
+          "isFemale": false,
+          "soldPrice": 13000
+        },
+        {
+          "id": 1697241600018,
+          "name": "Naveen Reddy",
+          "isFemale": false,
+          "soldPrice": 15500
+        },
+        {
+          "id": 1697241600019,
+          "name": "Pradeep Desai",
+          "isFemale": false,
+          "soldPrice": 10500
+        },
+        {
+          "id": 1697241600020,
+          "name": "Ashok Sharma",
+          "isFemale": false,
+          "soldPrice": 12500
+        },
+        {
+          "id": 1697241600021,
+          "name": "Karan Singh",
+          "isFemale": false,
+          "soldPrice": 14000
+        }
+      ],
+      "budget": 16000,
+      "hasFemaleMember": true
+    },
+    "Pratik Jain": {
+      "players": [
+        {
+          "id": 1697241600022,
+          "name": "Sandeep Reddy",
+          "isFemale": false,
+          "soldPrice": 12000
+        },
+        {
+          "id": 1697241600023,
+          "name": "Divya Menon 👩",
+          "isFemale": true,
+          "soldPrice": 8000
+        },
+        {
+          "id": 1697241600024,
+          "name": "Varun Nair",
+          "isFemale": false,
+          "soldPrice": 14500
+        },
+        {
+          "id": 1697241600025,
+          "name": "Suresh Kumar",
+          "isFemale": false,
+          "soldPrice": 13000
+        },
+        {
+          "id": 1697241600026,
+          "name": "Anand Singh",
+          "isFemale": false,
+          "soldPrice": 11500
+        },
+        {
+          "id": 1697241600027,
+          "name": "Mahesh Patel",
+          "isFemale": false,
+          "soldPrice": 15000
+        },
+        {
+          "id": 1697241600028,
+          "name": "Vinay Kumar",
+          "isFemale": false,
+          "soldPrice": 12000
+        }
+      ],
+      "budget": 14000,
+      "hasFemaleMember": true
+    }
+  },
+  "soldPlayers": [
+    {
+      "player": {
+        "id": 1697241600001,
+        "name": "Rajesh Kumar",
+        "isFemale": false
+      },
+      "captain": "Vijay Delvadiya",
+      "price": 12000
+    }
+  ],
+  "unsoldPlayers": [],
+  "exportedAt": "2026-10-13T10:30:45.123Z"
+}
