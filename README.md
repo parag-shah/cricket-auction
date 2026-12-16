@@ -36,15 +36,22 @@ year is a settings change, not a code change.
 
 ## Data
 
-The whole tournament is saved in the browser on every change, including during setup. **Export** downloads a
-backup that **Import** restores exactly; it also contains a readable results summary. Files from the first
-version of the app can be imported for their player list.
+The whole tournament is saved in the browser on every change, including during setup.
+
+- **Backup file** (download icon in the header, or "Save backup file" on Results): a JSON file holding the
+  settings, players and every action so far. **Import** restores the auction exactly as it was, mid-round
+  included. For an auction that runs over more than one sitting, save a backup at the end of each sitting; it
+  is the only copy if the browser data is cleared or a different computer is used.
+- **Export to Excel** (Results screen): a workbook with a summary, all squads in one list, one sheet per team,
+  players not placed, and the full history.
+- Files from the first version of the app can be imported for their player list only.
 
 ## Code layout
 
 - `src/engine/` – the rules, with no screen code. The auction is a list of actions (`START`, `BID`, `SELL`,
   `UNSOLD`, `NEXT_ROUND`) and the state is always rebuilt by replaying them, so a player can only be in one place.
 - `src/timer.ts` – the countdown as a small state machine.
-- `src/store.ts` – saving, loading, import and export.
+- `src/store.ts` – saving, loading, backup import and export.
+- `src/excel.ts` – the Excel workbook.
 - `src/components/` – Setup, Auction and Results screens.
 - `samples/` – saved files from the first version, usable with Import.

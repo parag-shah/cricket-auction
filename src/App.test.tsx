@@ -28,8 +28,8 @@ it('runs a bid and a sale, and restores the auction after a reload', () => {
   const bidButtons = screen.getAllByRole('button', { name: 'Bid 5,000' });
   expect(bidButtons).toHaveLength(4);
   fireEvent.click(bidButtons[0]);
-  fireEvent.click(screen.getByRole('button', { name: /sell to vijay delvadiya for 5,000/i }));
-  expect(screen.getByText(/sold to Vijay Delvadiya for 5,000/, { selector: '.last-event' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: /sell to captain 1 for 5,000/i }));
+  expect(screen.getByText(/sold to Captain 1 for 5,000/, { selector: '.last-event' })).toBeTruthy();
 
   first.unmount();
   render(<App />);

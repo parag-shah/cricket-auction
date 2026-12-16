@@ -1,4 +1,4 @@
-import { Download } from 'lucide-react';
+import { Download, FileSpreadsheet } from 'lucide-react';
 import { femalesOwned, resolvedFemaleMin } from '../engine';
 import type { Store } from '../store';
 import SquadTable from './SquadTable';
@@ -6,10 +6,11 @@ import SquadTable from './SquadTable';
 interface Props {
   store: Store;
   onExport: () => void;
+  onExportExcel: () => void;
   onNextRound: () => void;
 }
 
-const ResultsView = ({ store, onExport, onNextRound }: Props) => {
+const ResultsView = ({ store, onExport, onExportExcel, onNextRound }: Props) => {
   const { tournament, state } = store;
   const { config, players } = tournament;
   const player = (id: string) => players.find((p) => p.id === id);
@@ -99,8 +100,11 @@ const ResultsView = ({ store, onExport, onNextRound }: Props) => {
       )}
 
       <div className="action-buttons-end">
-        <button onClick={onExport} className="btn btn-primary">
-          <Download size={18} /> Export results and backup
+        <button onClick={onExportExcel} className="btn btn-primary">
+          <FileSpreadsheet size={18} /> Export to Excel
+        </button>
+        <button onClick={onExport} className="btn btn-outline">
+          <Download size={18} /> Save backup file
         </button>
         {state.status === 'roundEnd' && (
           <button onClick={onNextRound} className="btn btn-outline">

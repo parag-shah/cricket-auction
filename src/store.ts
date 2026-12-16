@@ -205,12 +205,19 @@ export const parseImport = (text: string): { saved: Saved; message: string } | {
     const saved = normalise(raw);
     if (!saved) return { error: 'That backup is incomplete and could not be loaded.' };
     const dropped = (Array.isArray(raw.actions) ? raw.actions.length : 0) - saved.actions.length;
+    const { state } = replay({ config: saved.config, players: saved.players }, saved.actions);
+    const sold = Object.values(state.teams).reduce((n, team) => n + team.purchases.length, 0);
+    const where =
+      state.status === 'setup'
+        ? `${saved.players.length} players, auction not started`
+        : state.status === 'complete'
+          ? `auction complete, ${sold} players sold`
+          : `round ${state.round}, ${sold} of ${saved.players.length} players sold`;
     return {
       saved,
       message:
-        dropped > 0
-          ? `Backup loaded, but its last ${dropped} action(s) did not fit and were left out.`
-          : 'Backup loaded.',
+        `Backup restored: ${where}.` +
+        (dropped > 0 ? ` Its last ${dropped} action(s) did not fit and were left out.` : ''),
     };
   }
 

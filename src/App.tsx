@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, RotateCw, Upload, X } from 'lucide-react';
 import { shuffle } from './engine';
+import { downloadExcel } from './excel';
 import { buildExport, parseImport, useStore } from './store';
 import SetupView from './components/SetupView';
 import AuctionView from './components/AuctionView';
@@ -48,6 +49,11 @@ const App = () => {
     URL.revokeObjectURL(link.href);
   };
 
+  const exportExcel = () =>
+    downloadExcel(tournament, state, `cricket-auction-${new Date().toISOString().slice(0, 10)}.xlsx`).catch(() =>
+      send({ type: 'notify', tone: 'error', text: 'The Excel file could not be created.' }),
+    );
+
   const importData = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = ''; // so the same file can be chosen again
@@ -91,10 +97,10 @@ const App = () => {
           >
             Results
           </button>
-          <button onClick={exportData} className="icon-btn" title="Export backup" aria-label="Export backup">
+          <button onClick={exportData} className="icon-btn" title="Save backup file (restores the whole auction with Import)" aria-label="Export backup">
             <Download size={18} />
           </button>
-          <label className="icon-btn" title="Import backup">
+          <label className="icon-btn" title="Restore from a backup file">
             <Upload size={18} />
             <input type="file" accept=".json,application/json" onChange={importData} hidden aria-label="Import backup" />
           </label>
@@ -128,7 +134,7 @@ const App = () => {
           onShowResults={() => setView('results')}
         />
       )}
-      {view === 'results' && started && <ResultsView store={store} onExport={exportData} onNextRound={startNextRound} />}
+      {view === 'results' && started && <ResultsView store={store} onExport={exportData} onExportExcel={exportExcel} onNextRound={startNextRound} />}
     </div>
   );
 };

@@ -1,15 +1,16 @@
 import type { Config, Player } from './types';
 
-export const DEFAULT_CAPTAINS = ['Vijay Delvadiya', 'Bhagirath Chavda', 'Gaurav Patel', 'Pratik Jain'];
+const DEFAULT_TEAM_COUNT = 4;
 
 let idCounter = 0;
 export const newId = (prefix: string): string =>
   `${prefix}_${Date.now().toString(36)}_${(idCounter++).toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 export const defaultConfig = (): Config => {
-  const teams = DEFAULT_CAPTAINS.map((captain, i) => ({ id: `t${i + 1}`, captain }));
+  // placeholder names: captains change every year and are edited in Setup
+  const teams = Array.from({ length: DEFAULT_TEAM_COUNT }, (_, i) => ({ id: `t${i + 1}`, captain: `Captain ${i + 1}` }));
   return {
-    title: 'UST Premier League',
+    title: 'Cricket Auction',
     teams,
     assignmentOrder: teams.map((t) => t.id),
     squadSize: 7,
