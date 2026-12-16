@@ -2388,3 +2388,9 @@ kbd {
 .st-result-detail:empty {
   display: none;
 }
+
+/* key hints sit on the letters' optical centre, not the line box (which includes descenders) */
+.st-btn kbd {
+  position: relative;
+  top: -1px;
+}
