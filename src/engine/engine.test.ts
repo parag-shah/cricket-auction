@@ -6,6 +6,7 @@ import {
   initialState,
   maxBid,
   nextTeamColor,
+  readableOn,
   nextBidAmount,
   replay,
   resolvedFemaleMin,
@@ -325,6 +326,13 @@ describe('team colours', () => {
     const colors = config.teams.map((t) => teamColor(config, t.id));
     expect(colors[0]).toBe('#123456');
     expect(new Set(colors).size).toBe(12);
+  });
+
+  it('picks dark text for light team colours and white for dark ones', () => {
+    expect(readableOn('#003C51')).toBe('#ffffff');
+    expect(readableOn('#881E87')).toBe('#ffffff');
+    expect(readableOn('#DBD3BD')).toBe('#231F20');
+    expect(readableOn('#E3A008')).toBe('#231F20');
   });
 
   it('falls back to the palette for teams saved before colours existed', () => {

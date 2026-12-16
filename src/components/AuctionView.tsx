@@ -10,6 +10,7 @@ import {
   nextBidAmount,
   nextBidVoids,
   openSlots,
+  readableOn,
   resolvedFemaleMin,
   teamColor,
 } from '../engine';
@@ -127,7 +128,10 @@ const AuctionView = ({ store, startTimerPaused, onNextRound, onShowResults }: Pr
           <span>
             {placed} of {players.length} placed
           </span>
-          {state.status === 'bidding' && <span>{state.queue.length} more this round</span>}
+          {state.status === 'bidding' && (
+            // while a result is on screen, the player waiting behind it still counts
+            <span>{state.queue.length + (announcing ? 1 : 0)} more this round</span>
+          )}
           {state.unsold.length > 0 && <span>{state.unsold.length} waiting for next round</span>}
           <span className="st-meta-right">
             <button className="st-btn small" onClick={undo} disabled={!canUndo} title="Take back the last action (U)">
@@ -148,17 +152,23 @@ const AuctionView = ({ store, startTimerPaused, onNextRound, onShowResults }: Pr
               {outcomePlayer?.name}
               {outcomePlayer?.isFemale && <span className="st-female">👩</span>}
             </div>
+            {outcome.kind === 'sold' && (
+              <div className="st-sale">
+                <span
+                  className="team-chip"
+                  style={{
+                    ...tint(outcome.teamId),
+                    color: readableOn(teamColor(config, outcome.teamId ?? '')),
+                  }}
+                >
+                  {captainName(tournament, outcome.teamId ?? '')}
+                </span>
+                <span className="st-sale-price">
+                  {outcome.amount?.toLocaleString()} <small>points</small>
+                </span>
+              </div>
+            )}
             <div className="st-result-detail">
-              {outcome.kind === 'sold' && (
-                <>
-                  to{' '}
-                  <strong className="team-chip" style={tint(outcome.teamId)}>
-                    {captainName(tournament, outcome.teamId ?? '')}
-                  </strong>{' '}
-                  for{' '}
-                  <strong>{outcome.amount?.toLocaleString()}</strong> points
-                </>
-              )}
               {outcome.kind === 'void' && (
                 <>
                   A raise to {outcome.amount?.toLocaleString()} is beyond the {config.bidCap.toLocaleString()} cap.
