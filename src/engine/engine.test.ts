@@ -113,7 +113,7 @@ describe('closing a lot', () => {
 
     const again = apply(t, s, sellFirstLot);
     expect(again).toMatchObject({ ok: false, stale: true });
-    const passAgain = apply(t, s, { type: 'UNSOLD', lot: sellFirstLot.lot });
+    const passAgain = apply(t, s, { type: 'UNSOLD', lot: 1 });
     expect(passAgain).toMatchObject({ ok: false, stale: true });
     expect(s.teams.t1.purchases).toHaveLength(1);
   });

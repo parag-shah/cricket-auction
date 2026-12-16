@@ -1,70 +1,50 @@
-# Getting Started with Create React App
+# Cricket Auction
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A single-operator player auction for a cricket tournament. Captains raise their paddles; the operator records
+each bid on one screen. Everything runs in the browser, with no server.
 
-## Available Scripts
+## Run it
 
-In the project directory, you can run:
+```bash
+npm install
+npm run dev
+```
 
-### `npm start`
+Other commands: `npm test` (rules and timer tests), `npm run build` (output in `dist/`, can be opened from any
+static host), `npm run typecheck`.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## How an auction works
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+Everything below is set on the **Setup** screen, so a different number of teams, players or squad size next
+year is a settings change, not a code change.
 
-### `npm test`
+- **Teams and budget**: any number of captains, each with the same budget and the same number of players to buy.
+- **Bidding**: opens at the base price and rises by the configured increments. The leading captain cannot raise
+  their own bid, and a captain can never bid more than leaves base price for each remaining squad place.
+- **Bid cap**: a bid of exactly the cap is valid. A raise beyond it voids the bidding and the player comes back
+  in the next round with no bids.
+- **Round 1** is open bidding. A player nobody bids on waits for the next round.
+- **Round 2 onward**: every player joins a team. Each player coming up is tied to the next captain in the
+  rotation set in Setup (skipping captains who cannot take the player) with an opening bid at base price. Other
+  captains may raise; if nobody does, the player goes to the tied captain at base price.
+- **Female players**: the minimum per team is worked out from the entries (female entries divided by teams,
+  rounded down) or set lower by hand. Bids that would make that minimum unreachable for any team are blocked.
+- **Bid timer** (optional): restarts on every bid. When it runs out the player is sold to the leading bidder, or
+  passed to the next round if there are no bids. It can be paused, stopped for the current player, or reset, and
+  it always comes back paused after a page reload or an undo.
+- **Undo** takes back the last action of any kind: a bid, a sale, a pass or a round start.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Data
 
-### `npm run build`
+The whole tournament is saved in the browser on every change, including during setup. **Export** downloads a
+backup that **Import** restores exactly; it also contains a readable results summary. Files from the first
+version of the app can be imported for their player list.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Code layout
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- `src/engine/` – the rules, with no screen code. The auction is a list of actions (`START`, `BID`, `SELL`,
+  `UNSOLD`, `NEXT_ROUND`) and the state is always rebuilt by replaying them, so a player can only be in one place.
+- `src/timer.ts` – the countdown as a small state machine.
+- `src/store.ts` – saving, loading, import and export.
+- `src/components/` – Setup, Auction and Results screens.
+- `samples/` – saved files from the first version, usable with Import.
