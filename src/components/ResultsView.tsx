@@ -1,4 +1,4 @@
-import { Download, FileSpreadsheet } from 'lucide-react';
+import { CircleCheck, Download, FileSpreadsheet } from 'lucide-react';
 import { femaleCount, femalesOwned, teamColor } from '../engine';
 import type { Store } from '../store';
 import SquadTable from './SquadTable';
@@ -8,9 +8,10 @@ interface Props {
   onExport: () => void;
   onExportExcel: () => void;
   onNextRound: () => void;
+  onComplete: () => void;
 }
 
-const ResultsView = ({ store, onExport, onExportExcel, onNextRound }: Props) => {
+const ResultsView = ({ store, onExport, onExportExcel, onNextRound, onComplete }: Props) => {
   const { tournament, state } = store;
   const { config, players } = tournament;
   const player = (id: string) => players.find((p) => p.id === id);
@@ -115,6 +116,9 @@ const ResultsView = ({ store, onExport, onExportExcel, onNextRound }: Props) => 
             Start round {state.round + 1}
           </button>
         )}
+        <button onClick={onComplete} className="btn btn-success complete-btn">
+          <CircleCheck size={18} /> Complete auction
+        </button>
       </div>
     </section>
   );

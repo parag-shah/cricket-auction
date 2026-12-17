@@ -56,6 +56,22 @@ describe('backup', () => {
   });
 });
 
+describe('completing the auction', () => {
+  it('counts what is still open', async () => {
+    const { pendingSummary } = await import('./components/CompleteDialog');
+    const data = dayOne();
+    const t = { config: data.config, players: data.players };
+    expect(pendingSummary(t, replay(t, data.actions).state)).toEqual({
+      total: 28,
+      placed: 2,
+      notYetUp: 25, // the player being bid on plus 24 behind
+      waiting: 1,
+      finished: false,
+      withoutTeam: 26,
+    });
+  });
+});
+
 describe('player entry', () => {
   it('cleans names and detects the female marker', () => {
     expect(parsePlayerLine('3. Priya Singh (f)')).toEqual({ name: 'Priya Singh', isFemale: true });

@@ -60,6 +60,9 @@ The whole tournament is saved in the browser on every change, including during s
 - **Export to Excel** (Results screen): a workbook with a summary, all squads in one list, one sheet per team,
   players not placed, and the full history.
 - Files from the first version of the app can be imported for their player list only.
+- **Complete auction** (Results screen) closes the event: it states what is still open, saves a backup file,
+  then wipes the players and results from the browser and returns to Setup. Teams and rules are wiped too
+  unless "Keep teams and rules for next time" is ticked.
 
 ## Code layout
 

@@ -33,6 +33,8 @@ export type Command =
   | { type: 'act'; action: Action }
   | { type: 'undo' }
   | { type: 'discardAuction' }
+  /** End of the event: wipe players and results, and the teams and rules too unless kept. */
+  | { type: 'completeAuction'; keepSetup: boolean }
   | { type: 'load'; saved: Saved; message: string }
   | { type: 'notify'; tone: Notice['tone']; text: string }
   | { type: 'dismissNotice' };
@@ -67,6 +69,19 @@ const reducer = (data: Data, command: Command): Data => {
       return started ? { ...data, actions: data.actions.slice(0, -1), notice: null } : data;
     case 'discardAuction':
       return { ...data, actions: [], notice: null };
+    case 'completeAuction':
+      return {
+        config: command.keepSetup ? data.config : defaults().config,
+        players: [],
+        actions: [],
+        timer: data.timer,
+        notice: notice(
+          'info',
+          command.keepSetup
+            ? 'Auction completed. Players and results were wiped; teams and rules are kept.'
+            : 'Auction completed. Everything was wiped and setup is back to its defaults.',
+        ),
+      };
     case 'load':
       return { ...command.saved, notice: notice('info', command.message) };
     case 'notify':

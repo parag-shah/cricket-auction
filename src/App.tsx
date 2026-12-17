@@ -3,6 +3,7 @@ import { Download, RotateCw, Upload, X } from 'lucide-react';
 import { shuffle } from './engine';
 import { downloadExcel } from './excel';
 import { buildExport, parseImport, useStore } from './store';
+import CompleteDialog from './components/CompleteDialog';
 import { useConfirm } from './components/ConfirmDialog';
 import SetupView from './components/SetupView';
 import AuctionView from './components/AuctionView';
@@ -13,6 +14,7 @@ type View = 'setup' | 'auction' | 'results';
 const App = () => {
   const store = useStore();
   const confirm = useConfirm();
+  const [completing, setCompleting] = useState(false);
   const { data, tournament, state, send } = store;
   const started = state.status !== 'setup';
 
@@ -42,18 +44,29 @@ const App = () => {
     setView('auction');
   };
 
-  const exportData = () => {
-    const blob = new Blob([JSON.stringify(buildExport(data, tournament, state), null, 2)], { type: 'application/json' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `cricket-auction-${new Date().toISOString().slice(0, 10)}.json`;
-    link.click();
-    URL.revokeObjectURL(link.href);
+  // both report whether the download was handed to the browser
+  const exportData = async (): Promise<boolean> => {
+    try {
+      const blob = new Blob([JSON.stringify(buildExport(data, tournament, state), null, 2)], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `cricket-auction-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      return true;
+    } catch {
+      send({ type: 'notify', tone: 'error', text: 'The backup file could not be created.' });
+      return false;
+    }
   };
 
-  const exportExcel = () =>
-    downloadExcel(tournament, state, `cricket-auction-${new Date().toISOString().slice(0, 10)}.xlsx`).catch(() =>
-      send({ type: 'notify', tone: 'error', text: 'The Excel file could not be created.' }),
+  const exportExcel = (): Promise<boolean> =>
+    downloadExcel(tournament, state, `cricket-auction-${new Date().toISOString().slice(0, 10)}.xlsx`).then(
+      () => true,
+      () => {
+        send({ type: 'notify', tone: 'error', text: 'The Excel file could not be created.' });
+        return false;
+      },
     );
 
   const importData = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -150,7 +163,28 @@ const App = () => {
           onShowResults={() => setView('results')}
         />
       )}
-      {view === 'results' && started && <ResultsView store={store} onExport={exportData} onExportExcel={exportExcel} onNextRound={startNextRound} />}
+      {view === 'results' && started && (
+        <ResultsView
+          store={store}
+          onExport={exportData}
+          onExportExcel={exportExcel}
+          onNextRound={startNextRound}
+          onComplete={() => setCompleting(true)}
+        />
+      )}
+      {completing && (
+        <CompleteDialog
+          tournament={tournament}
+          state={state}
+          onExportExcel={exportExcel}
+          onSaveBackup={exportData}
+          onCancel={() => setCompleting(false)}
+          onComplete={(keepSetup) => {
+            setCompleting(false);
+            send({ type: 'completeAuction', keepSetup });
+          }}
+        />
+      )}
     </div>
   );
 };

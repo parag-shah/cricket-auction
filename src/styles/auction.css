@@ -2586,3 +2586,54 @@ kbd {
 .btn-danger:hover:not(:disabled) {
   background: #991B1B;
 }
+
+/* ---- complete auction ---- */
+.complete-btn {
+  margin-left: auto;
+}
+
+.confirm-dialog.wide {
+  width: min(560px, calc(100vw - 32px));
+}
+
+.confirm-body p + p,
+.confirm-body .complete-status + p {
+  margin-top: 12px;
+}
+
+.complete-status {
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+
+.confirm-body .complete-status.ok {
+  background: #e6f7f1;
+  color: #015c41;
+}
+
+.confirm-body .complete-status.warn {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.complete-status.danger {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.complete-status ul {
+  margin: 6px 0 6px 20px;
+}
+
+.complete-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.confirm-body .check-row {
+  font-size: 13px;
+}
