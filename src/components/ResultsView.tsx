@@ -1,4 +1,4 @@
-import { CircleCheck, Download, FileSpreadsheet } from 'lucide-react';
+import { CircleCheck, Download, FileSpreadsheet, Pencil } from 'lucide-react';
 import { femaleCount, femalesOwned, teamColor } from '../engine';
 import type { Store } from '../store';
 import SquadTable from './SquadTable';
@@ -9,9 +9,10 @@ interface Props {
   onExportExcel: () => void;
   onNextRound: () => void;
   onComplete: () => void;
+  onCorrect: (playerId: string) => void;
 }
 
-const ResultsView = ({ store, onExport, onExportExcel, onNextRound, onComplete }: Props) => {
+const ResultsView = ({ store, onExport, onExportExcel, onNextRound, onComplete, onCorrect }: Props) => {
   const { tournament, state } = store;
   const { config, players } = tournament;
   const player = (id: string) => players.find((p) => p.id === id);
@@ -71,6 +72,15 @@ const ResultsView = ({ store, onExport, onExportExcel, onNextRound, onComplete }
                       </span>
                       <span className="price">
                         {purchase.price.toLocaleString()} pts · R{purchase.round}
+                        <button
+                          type="button"
+                          className="row-edit"
+                          onClick={() => onCorrect(purchase.playerId)}
+                          aria-label={`Correct the sale of ${p?.name}`}
+                          title="Correct this sale"
+                        >
+                          <Pencil size={13} />
+                        </button>
                       </span>
                     </div>
                   );

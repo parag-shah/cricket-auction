@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, RotateCw, Upload, X } from 'lucide-react';
+import { Download, RotateCw, Upload, Volume2, VolumeX, X } from 'lucide-react';
 import { shuffle } from './engine';
 import { downloadExcel } from './excel';
+import { playCue } from './sound';
 import { buildExport, parseImport, useStore } from './store';
 import CompleteDialog from './components/CompleteDialog';
+import CorrectSaleDialog from './components/CorrectSaleDialog';
 import { useConfirm } from './components/ConfirmDialog';
 import SetupView from './components/SetupView';
 import AuctionView from './components/AuctionView';
@@ -15,6 +17,7 @@ const App = () => {
   const store = useStore();
   const confirm = useConfirm();
   const [completing, setCompleting] = useState(false);
+  const [correcting, setCorrecting] = useState<string | null>(null);
   const { data, tournament, state, send } = store;
   const started = state.status !== 'setup';
 
@@ -126,6 +129,18 @@ const App = () => {
           >
             Results
           </button>
+          <button
+            onClick={() => {
+              if (!data.sound) playCue('next'); // a sample, and it wakes the browser's audio
+              send({ type: 'setSound', sound: !data.sound });
+            }}
+            className="icon-btn"
+            title={data.sound ? 'Sound cues are on' : 'Sound cues are off'}
+            aria-label={data.sound ? 'Turn sound cues off' : 'Turn sound cues on'}
+            aria-pressed={data.sound}
+          >
+            {data.sound ? <Volume2 size={18} /> : <VolumeX size={18} />}
+          </button>
           <button onClick={exportData} className="icon-btn" title="Save backup file (restores the whole auction with Import)" aria-label="Export backup">
             <Download size={18} />
           </button>
@@ -161,6 +176,7 @@ const App = () => {
           startTimerPaused={restoredInProgress}
           onNextRound={startNextRound}
           onShowResults={() => setView('results')}
+          onCorrect={setCorrecting}
         />
       )}
       {view === 'results' && started && (
@@ -170,6 +186,19 @@ const App = () => {
           onExportExcel={exportExcel}
           onNextRound={startNextRound}
           onComplete={() => setCompleting(true)}
+          onCorrect={setCorrecting}
+        />
+      )}
+      {correcting && (
+        <CorrectSaleDialog
+          tournament={tournament}
+          state={state}
+          playerId={correcting}
+          onCancel={() => setCorrecting(null)}
+          onApply={(action) => {
+            setCorrecting(null);
+            send({ type: 'act', action });
+          }}
         />
       )}
       {completing && (

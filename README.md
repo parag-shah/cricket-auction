@@ -33,6 +33,11 @@ year is a settings change, not a code change.
   passed to the next round if there are no bids. It can be paused, stopped for the current player, or reset, and
   it always comes back paused after a page reload or an undo.
 - **Undo** takes back the last action of any kind: a bid, a sale, a pass or a round start.
+- **Correct a sale**: click a player in a squad (or the pencil on the Results screen) to move the sale to
+  another team, change its price, or take the player back for the next round. The same budget, squad and
+  female-player rules apply, and a correction is undone like any other action.
+- **Sound cues** (speaker icon in the header, off by default): a new player coming up, each bid, the last five
+  seconds of the timer, sold and unsold.
 
 ## Auction screen
 
@@ -45,6 +50,8 @@ tighter columns, which may need scrolling on a small laptop.
 
 Keyboard shortcuts: `1`-`9` and `0` bid for the first ten team columns, `Enter` sells to the leading bidder or moves to the next
 player, `Space` pauses or resumes the timer, `U` undoes the last action, `H` opens the history.
+
+For a rehearsal, "Load sample players" on the Players card fills every squad place with made-up names.
 
 In Setup, several players can be added at once by separating names with commas or new lines; add `(F)` after a
 name, or click a name in the list, to mark a female player.
@@ -71,5 +78,6 @@ The whole tournament is saved in the browser on every change, including during s
 - `src/timer.ts` – the countdown as a small state machine.
 - `src/store.ts` – saving, loading, backup import and export.
 - `src/excel.ts` – the Excel workbook.
+- `src/sound.ts` – sound cues, generated in the browser with no audio files.
 - `src/components/` – Setup, Auction and Results screens.
 - `samples/` – saved files from the first version, usable with Import.

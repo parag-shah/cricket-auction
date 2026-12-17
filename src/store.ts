@@ -21,6 +21,8 @@ export interface Data {
   players: Player[];
   actions: Action[];
   timer: TimerSettings;
+  /** Sound cues on the auction screen. */
+  sound: boolean;
   notice: Notice | null;
 }
 
@@ -30,6 +32,7 @@ export type Command =
   | { type: 'setConfig'; config: Config }
   | { type: 'setPlayers'; players: Player[] }
   | { type: 'setTimer'; timer: TimerSettings }
+  | { type: 'setSound'; sound: boolean }
   | { type: 'act'; action: Action }
   | { type: 'undo' }
   | { type: 'discardAuction' }
@@ -44,6 +47,7 @@ const defaults = (): Saved => ({
   players: [],
   actions: [],
   timer: { enabled: false, seconds: 30 },
+  sound: false,
 });
 
 let noticeId = 0;
@@ -58,6 +62,8 @@ const reducer = (data: Data, command: Command): Data => {
       return started ? data : { ...data, players: command.players };
     case 'setTimer':
       return { ...data, timer: command.timer };
+    case 'setSound':
+      return { ...data, sound: command.sound };
     case 'act': {
       const t: Tournament = { config: data.config, players: data.players };
       const result = apply(t, replay(t, data.actions).state, command.action);
@@ -75,6 +81,7 @@ const reducer = (data: Data, command: Command): Data => {
         players: [],
         actions: [],
         timer: data.timer,
+        sound: data.sound,
         notice: notice(
           'info',
           command.keepSetup
@@ -121,7 +128,7 @@ const normalise = (raw: unknown): Saved | null => {
   const timer = isRecord(raw.timer)
     ? { enabled: Boolean(raw.timer.enabled), seconds: Number(raw.timer.seconds) || base.timer.seconds }
     : base.timer;
-  return { config, players, actions: actions.slice(0, applied), timer };
+  return { config, players, actions: actions.slice(0, applied), timer, sound: Boolean(raw.sound) };
 };
 
 const loadSaved = (): Data => {
@@ -187,6 +194,7 @@ export const buildExport = (data: Data, tournament: Tournament, state: AuctionSt
     players: data.players,
     actions: data.actions,
     timer: data.timer,
+    sound: data.sound,
     // readable summary; ignored on import, which rebuilds everything from the actions
     results: {
       status: state.status,

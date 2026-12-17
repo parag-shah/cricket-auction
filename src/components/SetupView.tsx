@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, Plus, Shuffle, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, FlaskConical, Plus, Shuffle, Trash2 } from 'lucide-react';
 import {
   autoFemaleMin,
   femaleCount,
@@ -12,6 +12,7 @@ import {
   validateSetup,
 } from '../engine';
 import type { Config, Player } from '../engine';
+import { samplePlayers } from '../samplePlayers';
 import { parsePlayerList } from '../store';
 import type { Store } from '../store';
 import { useConfirm } from './ConfirmDialog';
@@ -306,6 +307,16 @@ const SetupView = ({ store, locked, onStart }: Props) => {
       <div className="setup-card">
         <div className="card-heading">
           <h2>Players</h2>
+          {players.length === 0 && !locked && (
+            <button
+              type="button"
+              className="text-btn"
+              onClick={() => setPlayers(samplePlayers(config))}
+              title="Made-up names for a rehearsal, one per squad place"
+            >
+              <FlaskConical size={14} /> Load sample players
+            </button>
+          )}
           {players.length > 0 && !locked && (
             <button
               type="button"

@@ -150,10 +150,15 @@ const openNextLot = (t: Tournament, s: AuctionState) => {
     return;
   }
 
+  closeRound(t, s);
+};
+
+/** With nobody up for bidding: another round if any waiting player can still be placed, otherwise the end. */
+const closeRound = (t: Tournament, s: AuctionState) => {
   const placeable = s.unsold.some((id) => anyTeamCanTake(t, s, id));
   if (placeable) {
     s.status = 'roundEnd';
-  } else {
+  } else if (s.status !== 'complete') {
     s.status = 'complete';
     log(s, 'complete', s.unsold.length === 0 ? 'Auction complete' : `Auction complete, ${s.unsold.length} without a team`);
   }
@@ -250,6 +255,73 @@ export const apply = (t: Tournament, prev: AuctionState, action: Action): ApplyR
       s.unsold = [];
       log(s, 'round', `Round ${s.round} started with ${action.order.length} players`);
       openNextLot(t, s);
+      return { ok: true, state: s };
+    }
+
+    case 'CORRECT': {
+      if (s.status === 'setup') return { ok: false, error: 'The auction has not started.' };
+      const ownerId = Object.keys(s.teams).find((id) => s.teams[id].purchases.some((p) => p.playerId === action.playerId));
+      if (!ownerId) return { ok: false, error: 'That player has not been sold.' };
+      const owner = s.teams[ownerId];
+      const index = owner.purchases.findIndex((p) => p.playerId === action.playerId);
+      const old = owner.purchases[index];
+      const name = playerOf(t, action.playerId).name;
+
+      // take the sale out first, then check the new one as if it were being made now
+      owner.purchases.splice(index, 1);
+      owner.spent -= old.price;
+
+      if (action.to === null) {
+        s.unsold.push(action.playerId);
+        log(s, 'corrected', `Correction: ${name} taken back from ${captainName(t, ownerId)} (${fmt(old.price)} returned), goes to the next round`);
+      } else {
+        const { teamId, price } = action.to;
+        if (!s.teams[teamId]) return { ok: false, error: 'Unknown team.' };
+        if (teamId === ownerId && price === old.price) return { ok: false, error: 'Nothing was changed.' };
+        if (!Number.isInteger(price) || price < t.config.basePrice || price > t.config.bidCap) {
+          return {
+            ok: false,
+            error: `The price must be between ${fmt(t.config.basePrice)} and ${fmt(t.config.bidCap)}.`,
+          };
+        }
+        const block = purchaseBlock(t, s, teamId, action.playerId, price);
+        if (block) return { ok: false, error: `${captainName(t, teamId)} cannot take ${name} at ${fmt(price)}: ${block}.` };
+
+        const purchase = { playerId: action.playerId, price, round: old.round };
+        if (teamId === ownerId) owner.purchases.splice(index, 0, purchase);
+        else s.teams[teamId].purchases.push(purchase);
+        s.teams[teamId].spent += price;
+        log(
+          s,
+          'corrected',
+          teamId === ownerId
+            ? `Correction: ${name}'s price with ${captainName(t, teamId)} changed from ${fmt(old.price)} to ${fmt(price)}`
+            : `Correction: ${name} moved from ${captainName(t, ownerId)} (${fmt(old.price)}) to ${captainName(t, teamId)} for ${fmt(price)}`,
+        );
+      }
+
+      // the change must leave every team able to reach the female minimum
+      let needed = 0;
+      for (const team of t.config.teams) {
+        const need = femalesNeeded(t, s, team.id);
+        needed += need;
+        if (need > openSlots(t, s, team.id)) {
+          return { ok: false, error: `${captainName(t, team.id)} could no longer reach the minimum of female players.` };
+        }
+      }
+      if (needed > femalesAvailable(t, s)) {
+        return { ok: false, error: 'Too few female players would be left for every team to reach the minimum.' };
+      }
+
+      // and must not pull the money or the place from under a bid that is standing
+      if (s.lot?.bidderId && purchaseBlock(t, s, s.lot.bidderId, s.lot.playerId, s.lot.bid)) {
+        return {
+          ok: false,
+          error: `${captainName(t, s.lot.bidderId)} has a bid standing that this change would make impossible. Undo that bid first.`,
+        };
+      }
+
+      if (!s.lot) closeRound(t, s);
       return { ok: true, state: s };
     }
   }

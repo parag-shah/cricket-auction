@@ -49,7 +49,9 @@ export type Action =
   | { type: 'BID'; lot: number; teamId: string }
   | { type: 'SELL'; lot: number }
   | { type: 'UNSOLD'; lot: number }
-  | { type: 'NEXT_ROUND'; order: string[] };
+  | { type: 'NEXT_ROUND'; order: string[] }
+  /** Fix an earlier sale: move it to a team at a price, or (to: null) take the player back for the next round. */
+  | { type: 'CORRECT'; playerId: string; to: { teamId: string; price: number } | null };
 
 export interface Lot {
   seq: number;
@@ -73,7 +75,16 @@ export interface TeamState {
   spent: number;
 }
 
-export type LogKind = 'round' | 'assigned' | 'bid' | 'sold' | 'unsold' | 'void' | 'skipped' | 'complete';
+export type LogKind =
+  | 'round'
+  | 'assigned'
+  | 'bid'
+  | 'sold'
+  | 'unsold'
+  | 'void'
+  | 'skipped'
+  | 'corrected'
+  | 'complete';
 
 export interface LogEntry {
   kind: LogKind;

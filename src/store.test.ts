@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { defaultConfig, replay } from './engine';
+import { defaultConfig, replay, validateSetup } from './engine';
 import type { Action, Player } from './engine';
 import { buildSheets } from './excel';
+import { samplePlayers } from './samplePlayers';
 import { buildExport, parseImport, parsePlayerLine } from './store';
 import type { Data } from './store';
 
@@ -19,7 +20,7 @@ const dayOne = (): Data => {
     { type: 'UNSOLD', lot: 3 },
     { type: 'BID', lot: 4, teamId: 't4' },
   ];
-  return { config: defaultConfig(), players, actions, timer: { enabled: true, seconds: 45 }, notice: null };
+  return { config: defaultConfig(), players, actions, timer: { enabled: true, seconds: 45 }, sound: true, notice: null };
 };
 
 describe('backup', () => {
@@ -114,5 +115,20 @@ describe('excel export', () => {
     const names = buildSheets(t, replay(t, [{ type: 'START', order: players.map((p) => p.id) }]).state).map((s) => s.sheet);
     expect(new Set(names.map((n) => n.toLowerCase())).size).toBe(names.length);
     expect(names.every((n) => n.length > 0 && n.length <= 31 && !/[[\]:*?/\\]/.test(n))).toBe(true);
+  });
+});
+
+describe('sample players', () => {
+  it.each([4, 6, 12])('fills every squad place for %i teams with no setup problems', (teams) => {
+    const base = defaultConfig();
+    const config = {
+      ...base,
+      teams: Array.from({ length: teams }, (_, i) => ({ id: `t${i}`, captain: `Captain ${i + 1}` })),
+      assignmentOrder: Array.from({ length: teams }, (_, i) => `t${i}`),
+    };
+    const sample = samplePlayers(config);
+    expect(sample).toHaveLength(teams * 7);
+    expect(sample.filter((p) => p.isFemale)).toHaveLength(teams);
+    expect(validateSetup(config, sample)).toEqual({ errors: [], warnings: [] });
   });
 });

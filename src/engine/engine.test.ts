@@ -340,3 +340,99 @@ describe('team colours', () => {
     expect(teamColor(config, 'a')).not.toBe(teamColor(config, 'b'));
   });
 });
+
+describe('correcting a sale', () => {
+  const sold = () => {
+    const t = makeTournament(makePlayers(8));
+    let s = start(t);
+    s = run(t, s, bid(s, 't1'), bid(s, 't2'));
+    s = run(t, s, sell(s)); // p1 to t2 for 6,000
+    s = run(t, s, bid(s, 't3'));
+    s = run(t, s, sell(s)); // p2 to t3 for 5,000
+    return { t, s };
+  };
+  const correct = (playerId: string, to: { teamId: string; price: number } | null): Action => ({ type: 'CORRECT', playerId, to });
+
+  it('moves a sale to another team and refunds the first', () => {
+    const { t, s } = sold();
+    const after = run(t, s, correct('p1', { teamId: 't1', price: 6000 }));
+    expect(after.teams.t2).toEqual({ purchases: [], spent: 0 });
+    expect(after.teams.t1).toEqual({ purchases: [{ playerId: 'p1', price: 6000, round: 1 }], spent: 6000 });
+    expect(after.lot).toEqual(s.lot); // bidding on the current player is untouched
+    expect(after.log.at(-1)).toMatchObject({ kind: 'corrected' });
+  });
+
+  it('changes a price in place', () => {
+    const { t, s } = sold();
+    const after = run(t, s, correct('p1', { teamId: 't2', price: 9000 }));
+    expect(after.teams.t2).toEqual({ purchases: [{ playerId: 'p1', price: 9000, round: 1 }], spent: 9000 });
+  });
+
+  it('takes a player back for the next round', () => {
+    const { t, s } = sold();
+    const after = run(t, s, correct('p2', null));
+    expect(after.teams.t3).toEqual({ purchases: [], spent: 0 });
+    expect(after.unsold).toEqual(['p2']);
+  });
+
+  it('refuses a correction the rules would not have allowed', () => {
+    const { t, s } = sold();
+    const rejected = (to: { teamId: string; price: number } | null, playerId = 'p1') => {
+      const result = apply(t, s, correct(playerId, to));
+      return result.ok ? null : result.error;
+    };
+    expect(rejected({ teamId: 't2', price: 6000 })).toMatch(/Nothing was changed/);
+    expect(rejected({ teamId: 't1', price: 4000 })).toMatch(/between 5,000 and 30,000/);
+    expect(rejected({ teamId: 't1', price: 31000 })).toMatch(/between 5,000 and 30,000/);
+    expect(rejected({ teamId: 't1', price: 6000 }, 'p5')).toMatch(/has not been sold/);
+
+    const tight = makeTournament(makePlayers(8), { squadSize: 3, budget: 20000 });
+    let st = start(tight);
+    st = run(tight, st, bid(st, 't1'));
+    st = run(tight, st, sell(st));
+    const tooDear = apply(tight, st, correct('p1', { teamId: 't2', price: 11000 }));
+    expect(tooDear).toMatchObject({ ok: false });
+    expect(!tooDear.ok && tooDear.error).toMatch(/Max bid 10,000/);
+  });
+
+  it('will not strand a bid that is standing', () => {
+    const t = makeTournament(makePlayers(8), { squadSize: 1 });
+    let s = start(t);
+    s = run(t, s, bid(s, 't1'));
+    s = run(t, s, sell(s)); // p1 to t1, squad full
+    s = run(t, s, bid(s, 't2')); // t2 leads on p2
+    const result = apply(t, s, correct('p1', { teamId: 't2', price: 5000 }));
+    expect(!result.ok && result.error).toMatch(/bid standing/);
+  });
+
+  it('keeps the female minimum reachable', () => {
+    const t = makeTournament(makePlayers(8, 4), { squadSize: 2 });
+    let s = start(t);
+    s = run(t, s, bid(s, 't1'));
+    s = run(t, s, sell(s)); // female p1 to t1
+    const result = apply(t, s, correct('p1', { teamId: 't2', price: 5000 }));
+    expect(result.ok).toBe(true); // t1 simply needs one again
+    s = run(t, s, bid(s, 't2'));
+    s = run(t, s, sell(s)); // female p2 to t2
+    const second = apply(t, s, correct('p2', { teamId: 't1', price: 5000 }));
+    expect(!second.ok && second.error).toMatch(/needed by other teams/);
+  });
+
+  it('reopens a finished auction when a player is taken back, and is undone like any action', () => {
+    const t = makeTournament(makePlayers(4), { squadSize: 1 });
+    const actions: Action[] = [{ type: 'START', order: ['p1', 'p2', 'p3', 'p4'] }];
+    let s = replay(t, actions).state;
+    for (const teamId of ['t1', 't2', 't3', 't4']) {
+      actions.push(bid(s, teamId));
+      s = replay(t, actions).state;
+      actions.push(sell(s));
+      s = replay(t, actions).state;
+    }
+    expect(s.status).toBe('complete');
+
+    const reopened = replay(t, [...actions, correct('p4', null)]).state;
+    expect(reopened.status).toBe('roundEnd');
+    expect(reopened.unsold).toEqual(['p4']);
+    expect(replay(t, actions).state).toEqual(s);
+  });
+});

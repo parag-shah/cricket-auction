@@ -2,10 +2,13 @@ import { useEffect, useReducer, useRef } from 'react';
 import { Pause, Play, RotateCcw, Square } from 'lucide-react';
 import type { Lot } from '../engine';
 import type { TimerSettings } from '../store';
+import { playCue } from '../sound';
 import { initialTimer, timerReducer } from '../timer';
 
 interface Props {
   settings: TimerSettings;
+  /** Tick through the last five seconds. */
+  sound: boolean;
   lot: Lot;
   /** Name of the captain the player goes to when time runs out, if any. */
   leader: string | null;
@@ -21,7 +24,7 @@ const isTyping = (target: EventTarget | null) =>
   (target instanceof HTMLElement && target.closest('input, textarea, select, dialog') !== null) ||
   document.querySelector('dialog[open]') !== null;
 
-const BidTimer = ({ settings, lot, leader, startPaused, pauseToken, onExpire, onToggle }: Props) => {
+const BidTimer = ({ settings, sound, lot, leader, startPaused, pauseToken, onExpire, onToggle }: Props) => {
   const fullMs = settings.seconds * 1000;
   const pausedAtMount = useRef(startPaused).current;
   const [timer, send] = useReducer(timerReducer, initialTimer(fullMs, pausedAtMount));
@@ -75,6 +78,11 @@ const BidTimer = ({ settings, lot, leader, startPaused, pauseToken, onExpire, on
     return () => window.removeEventListener('keydown', onKey);
   }, [enabled, status]);
 
+  const seconds = Math.ceil(timer.remainingMs / 1000);
+  useEffect(() => {
+    if (sound && running && seconds >= 1 && seconds <= 5) playCue(seconds === 1 ? 'lastTick' : 'tick');
+  }, [sound, running, seconds]);
+
   if (!enabled) {
     return (
       <div className="st-timer off">
@@ -86,7 +94,6 @@ const BidTimer = ({ settings, lot, leader, startPaused, pauseToken, onExpire, on
     );
   }
 
-  const seconds = Math.ceil(timer.remainingMs / 1000);
   const urgency = status !== 'running' ? '' : seconds <= 5 ? 'danger' : seconds <= 10 ? 'warning' : '';
 
   return (

@@ -2635,3 +2635,61 @@ kbd {
 .confirm-body .check-row {
   font-size: 13px;
 }
+
+/* ---- correct a sale ---- */
+button.st-squad-name {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.st-squad-name:hover {
+  text-decoration: underline;
+  color: #006E74;
+}
+
+.row-edit {
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  margin-left: 6px;
+  color: #7A7480;
+  cursor: pointer;
+  vertical-align: middle;
+  opacity: 0.55;
+}
+
+.row-edit:hover {
+  opacity: 1;
+  color: #006E74;
+}
+
+.correct-fields {
+  display: grid;
+  grid-template-columns: 1fr 160px;
+  gap: 14px;
+  margin: 16px 0 4px;
+}
+
+.confirm-body .complete-status + .confirm-actions,
+.confirm-body .correct-fields + .complete-status {
+  margin-top: 12px;
+}
+
+.correct-release {
+  margin-right: auto;
+}
+
+.history-corrected {
+  background: #eef6f7;
+  font-style: italic;
+}
+
+.card-heading .text-btn:hover {
+  color: #006E74;
+  background: #F2F7F8;
+}

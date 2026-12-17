@@ -14,6 +14,7 @@ import {
   teamColor,
 } from '../engine';
 import type { LogEntry } from '../engine';
+import { playCue } from '../sound';
 import type { Store } from '../store';
 import BidTimer from './BidTimer';
 import FitName from './FitName';
@@ -23,11 +24,12 @@ interface Props {
   startTimerPaused: boolean;
   onNextRound: () => void;
   onShowResults: () => void;
+  onCorrect: (playerId: string) => void;
 }
 
 const OUTCOMES: LogEntry['kind'][] = ['sold', 'unsold', 'void'];
 
-const AuctionView = ({ store, startTimerPaused, onNextRound, onShowResults }: Props) => {
+const AuctionView = ({ store, startTimerPaused, onNextRound, onShowResults, onCorrect }: Props) => {
   const { data, tournament, state, send } = store;
   const { config, players } = tournament;
   const { lot } = state;
@@ -62,7 +64,30 @@ const AuctionView = ({ store, startTimerPaused, onNextRound, onShowResults }: Pr
     setClosing(lot.seq);
     send({ type: 'act', action: { type, lot: lot.seq } });
   };
+  // sound cues: what just happened, and a new player coming up
+  const soundOn = data.sound;
+  const heardLog = useRef(state.log.length);
+  useEffect(() => {
+    const fresh = state.log.slice(heardLog.current).map((e) => e.kind);
+    heardLog.current = state.log.length;
+    if (!soundOn || fresh.length === 0) return;
+    if (fresh.includes('sold')) playCue('sold');
+    else if (fresh.includes('unsold') || fresh.includes('void')) playCue('unsold');
+    else if (fresh.includes('bid')) playCue('bid');
+  }, [state.log, soundOn]);
+
+  const shownLot = useRef<number | null>(null);
+  const quietNext = useRef(true); // not on first display, nor after an undo
+  const visibleLot = bidding && lot ? lot.seq : null;
+  useEffect(() => {
+    if (visibleLot === null || visibleLot === shownLot.current) return;
+    shownLot.current = visibleLot;
+    if (soundOn && !quietNext.current) playCue('next');
+    quietNext.current = false;
+  }, [visibleLot, soundOn]);
+
   const undo = () => {
+    quietNext.current = true;
     setClosing(null);
     setUndoCount((n) => n + 1);
     send({ type: 'undo' });
@@ -228,6 +253,7 @@ const AuctionView = ({ store, startTimerPaused, onNextRound, onShowResults }: Pr
 
             <BidTimer
               settings={data.timer}
+              sound={soundOn}
               lot={lot}
               leader={leader}
               startPaused={pauseFirstTimer}
@@ -314,9 +340,14 @@ const AuctionView = ({ store, startTimerPaused, onNextRound, onShowResults }: Pr
                     <li key={row} className={purchase ? '' : 'empty'}>
                       {purchase && (
                         <>
-                          <span className="st-squad-name" title={p?.name}>
+                          <button
+                            type="button"
+                            className="st-squad-name"
+                            title={`${p?.name}: click to correct this sale`}
+                            onClick={() => onCorrect(purchase.playerId)}
+                          >
                             {p?.name} {p?.isFemale && '👩'}
-                          </span>
+                          </button>
                           <span className="st-squad-price">{purchase.price.toLocaleString()}</span>
                         </>
                       )}
