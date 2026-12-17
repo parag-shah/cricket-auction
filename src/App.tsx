@@ -3,6 +3,7 @@ import { Download, RotateCw, Upload, X } from 'lucide-react';
 import { shuffle } from './engine';
 import { downloadExcel } from './excel';
 import { buildExport, parseImport, useStore } from './store';
+import { useConfirm } from './components/ConfirmDialog';
 import SetupView from './components/SetupView';
 import AuctionView from './components/AuctionView';
 import ResultsView from './components/ResultsView';
@@ -11,6 +12,7 @@ type View = 'setup' | 'auction' | 'results';
 
 const App = () => {
   const store = useStore();
+  const confirm = useConfirm();
   const { data, tournament, state, send } = store;
   const started = state.status !== 'setup';
 
@@ -58,7 +60,17 @@ const App = () => {
     const file = event.target.files?.[0];
     event.target.value = ''; // so the same file can be chosen again
     if (!file) return;
-    if (started && !window.confirm('Importing replaces the auction in progress. Continue?')) return;
+    if (
+      started &&
+      !(await confirm({
+        title: 'Replace the auction in progress?',
+        message: `Importing "${file.name}" replaces everything on screen, including all bids and sales so far.`,
+        confirmLabel: 'Import and replace',
+        danger: true,
+      }))
+    ) {
+      return;
+    }
     const result = parseImport(await file.text());
     if ('error' in result) {
       send({ type: 'notify', tone: 'error', text: result.error });
@@ -67,10 +79,14 @@ const App = () => {
     }
   };
 
-  const discardAuction = () => {
-    if (window.confirm('Discard all bids and sales and go back to setup? Players and settings are kept.')) {
-      send({ type: 'discardAuction' });
-    }
+  const discardAuction = async () => {
+    const yes = await confirm({
+      title: 'Discard the auction?',
+      message: 'All bids and sales are removed and you go back to setup. Players and settings are kept.',
+      confirmLabel: 'Discard auction',
+      danger: true,
+    });
+    if (yes) send({ type: 'discardAuction' });
   };
 
   return (

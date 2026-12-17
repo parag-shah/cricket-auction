@@ -14,6 +14,7 @@ import {
 import type { Config, Player } from '../engine';
 import { parsePlayerList } from '../store';
 import type { Store } from '../store';
+import { useConfirm } from './ConfirmDialog';
 import NumberField from './NumberField';
 
 interface Props {
@@ -24,6 +25,7 @@ interface Props {
 
 const SetupView = ({ store, locked, onStart }: Props) => {
   const { data, send } = store;
+  const confirm = useConfirm();
   const { config, players, timer } = data;
   const [name, setName] = useState('');
   const [female, setFemale] = useState(false);
@@ -308,7 +310,15 @@ const SetupView = ({ store, locked, onStart }: Props) => {
             <button
               type="button"
               className="text-btn danger"
-              onClick={() => window.confirm(`Remove all ${players.length} players?`) && setPlayers([])}
+              onClick={async () => {
+                const yes = await confirm({
+                  title: 'Clear the player list?',
+                  message: `All ${players.length} players are removed. Teams and rules are kept.`,
+                  confirmLabel: 'Clear list',
+                  danger: true,
+                });
+                if (yes) setPlayers([]);
+              }}
             >
               <Trash2 size={14} /> Clear list
             </button>

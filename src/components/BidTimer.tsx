@@ -18,7 +18,8 @@ interface Props {
 }
 
 const isTyping = (target: EventTarget | null) =>
-  target instanceof HTMLElement && target.closest('input, textarea, select') !== null;
+  (target instanceof HTMLElement && target.closest('input, textarea, select, dialog') !== null) ||
+  document.querySelector('dialog[open]') !== null;
 
 const BidTimer = ({ settings, lot, leader, startPaused, pauseToken, onExpire, onToggle }: Props) => {
   const fullMs = settings.seconds * 1000;

@@ -48,3 +48,27 @@ it('runs a bid and a sale, and restores the auction after a reload', () => {
   expect(screen.getByText(/26 more this round/)).toBeTruthy();
   expect(document.querySelectorAll('.st-squad-price')).toHaveLength(1);
 });
+
+it('asks in its own dialog before clearing the player list', async () => {
+  const { ConfirmProvider } = await import('./components/ConfirmDialog');
+  render(
+    <ConfirmProvider>
+      <App />
+    </ConfirmProvider>,
+  );
+  addPlayers(8, 2);
+  expect(document.querySelectorAll('.player-tag')).toHaveLength(8);
+
+  fireEvent.click(screen.getByRole('button', { name: /clear list/i }));
+  expect(await screen.findByText('Clear the player list?')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel', hidden: true }));
+  await Promise.resolve();
+  expect(document.querySelectorAll('.player-tag')).toHaveLength(8);
+
+  fireEvent.click(screen.getByRole('button', { name: /clear list/i }));
+  await screen.findByText('Clear the player list?');
+  const buttons = screen.getAllByRole('button', { name: 'Clear list', hidden: true });
+  fireEvent.click(buttons[buttons.length - 1]);
+  await screen.findByText(/add players before starting/i);
+  expect(document.querySelectorAll('.player-tag')).toHaveLength(0);
+});

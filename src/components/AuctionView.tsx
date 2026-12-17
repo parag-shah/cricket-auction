@@ -83,7 +83,8 @@ const AuctionView = ({ store, startTimerPaused, onNextRound, onShowResults }: Pr
   const keys = useRef<(e: KeyboardEvent) => void>(() => {});
   keys.current = (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select')) return;
+    if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select, dialog')) return;
+    if (document.querySelector('dialog[open]')) return;
     const key = e.key.toLowerCase();
     const handled = () => {
       e.preventDefault();
