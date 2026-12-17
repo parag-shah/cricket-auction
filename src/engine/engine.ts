@@ -52,7 +52,7 @@ export const maxBid = (t: Tournament, s: AuctionState, teamId: string): number =
 };
 
 /** Why this team cannot buy this player at this price, or null if it can. */
-export const purchaseBlock = (
+const purchaseBlock = (
   t: Tournament,
   s: AuctionState,
   teamId: string,

@@ -3,7 +3,7 @@ import type { Config, Player } from './types';
 const DEFAULT_TEAM_COUNT = 4;
 
 /** Twelve clearly different team colours, starting from the UST palette. All read on white and on the dark stage. */
-export const TEAM_COLORS = [
+const TEAM_COLORS = [
   '#0097AC', '#FC6A59', '#881E87', '#01B27C', '#E3A008', '#2F6FDE',
   '#D6336C', '#7A7480', '#9A5B2E', '#5B5BD6', '#7FAE12', '#C0392B',
 ];
@@ -11,19 +11,6 @@ export const TEAM_COLORS = [
 export const teamColor = (config: Config, teamId: string): string => {
   const index = config.teams.findIndex((t) => t.id === teamId);
   return config.teams[index]?.color ?? TEAM_COLORS[Math.max(0, index) % TEAM_COLORS.length];
-};
-
-/** Black or white, whichever reads better on the given background colour. */
-export const readableOn = (hex: string): string => {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m) return '#ffffff';
-  const [r, g, b] = [0, 2, 4].map((i) => {
-    const c = parseInt(m[1].slice(i, i + 2), 16) / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  // contrast against white vs against the app's soft black
-  return 1.05 / (luminance + 0.05) >= (luminance + 0.05) / 0.064 ? '#ffffff' : '#231F20';
 };
 
 /** First palette colour no team is using yet. */
