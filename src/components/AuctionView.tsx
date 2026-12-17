@@ -177,7 +177,7 @@ const AuctionView = ({ store, startTimerPaused, onNextRound, onShowResults }: Pr
               {outcome.kind === 'unsold' && 'No bids. Returns next round.'}
             </div>
             <button className="st-btn primary" onClick={() => setClosing(null)}>
-              {state.status === 'bidding' ? 'Next player' : 'Continue'} <kbd>Enter</kbd>
+              <span>{state.status === 'bidding' ? 'Next player' : 'Continue'}</span> <kbd>Enter</kbd>
             </button>
           </div>
         ) : lot && current ? (

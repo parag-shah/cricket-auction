@@ -1514,8 +1514,8 @@ body {
 
 .check-row {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
   font-size: 14px;
   color: #444;
   line-height: 1.45;
@@ -1523,7 +1523,6 @@ body {
 }
 
 .check-row input {
-  margin-top: 3px;
   width: 16px;
   height: 16px;
   flex-shrink: 0;
@@ -1747,7 +1746,7 @@ kbd {
   font-family: inherit;
   font-size: 10px;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.5;
   text-align: center;
   opacity: 0.7;
 }
@@ -1875,7 +1874,7 @@ kbd {
   font-family: inherit;
   font-size: 15px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1;
   cursor: pointer;
   color: white;
   background: rgba(255, 255, 255, 0.2);
@@ -2392,7 +2391,6 @@ kbd {
 /* key hints sit on the letters' optical centre, not the line box (which includes descenders) */
 .st-btn kbd {
   position: relative;
-  top: -1px;
 }
 
 .st-fit {
