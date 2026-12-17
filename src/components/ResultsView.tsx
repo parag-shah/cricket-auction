@@ -1,5 +1,5 @@
 import { Download, FileSpreadsheet } from 'lucide-react';
-import { femalesOwned, resolvedFemaleMin, teamColor } from '../engine';
+import { femaleCount, femalesOwned, teamColor } from '../engine';
 import type { Store } from '../store';
 import SquadTable from './SquadTable';
 
@@ -14,7 +14,7 @@ const ResultsView = ({ store, onExport, onExportExcel, onNextRound }: Props) => 
   const { tournament, state } = store;
   const { config, players } = tournament;
   const player = (id: string) => players.find((p) => p.id === id);
-  const femaleMin = resolvedFemaleMin(config, players);
+  const hasFemaleEntries = femaleCount(players) > 0;
 
   return (
     <section className="results-section">
@@ -50,11 +50,11 @@ const ResultsView = ({ store, onExport, onExportExcel, onNextRound }: Props) => 
                     {teamState.purchases.length} / {config.squadSize} players
                   </span>
                 </div>
-                {femaleMin > 0 && (
-                  <div className={`result-stat ${females >= femaleMin ? 'success' : 'warning'}`}>
+                {hasFemaleEntries && (
+                  <div className="result-stat">
                     <span className="label">Female players</span>
                     <span className="value">
-                      {females} (needs {femaleMin})
+                      {females}
                     </span>
                   </div>
                 )}

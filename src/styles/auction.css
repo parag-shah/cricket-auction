@@ -2418,3 +2418,122 @@ kbd {
   font-size: inherit;
   opacity: 1;
 }
+
+/* ---- review round: setup heading action, stage proportions, alignment, squad size ---- */
+.card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.card-heading h2 {
+  margin-bottom: 0;
+}
+
+.text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  padding: 4px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #7A7480;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.text-btn.danger:hover {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+/* stage: name 35%, bid 35%, actions 30%, all centred */
+.st-main {
+  grid-template-columns: minmax(0, 35fr) minmax(0, 35fr) minmax(0, 30fr);
+}
+
+.st-lot {
+  text-align: center;
+}
+
+.st-actions {
+  max-width: 340px;
+  width: 100%;
+  justify-self: center;
+}
+
+/* timer: label, seconds and bar share one centre line */
+.st-timer-readout {
+  align-items: center;
+}
+
+/* sale sentence under the player's name */
+.st-sale {
+  display: block;
+  font-size: clamp(20px, 2.3vw, 36px);
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.st-sale strong {
+  font-weight: 800;
+}
+
+.st-sale-team {
+  white-space: nowrap;
+}
+
+.st-sale .team-dot {
+  width: 0.55em;
+  height: 0.55em;
+  margin-right: 0.3em;
+  vertical-align: 0.08em;
+}
+
+/* squad lists: larger, one neutral colour for every team */
+.st-squad li {
+  font-size: 15px;
+  font-weight: 500;
+  color: #231F20;
+  min-height: 25px;
+}
+
+.st-squad-price {
+  font-size: 13px;
+}
+
+.st-teams.compact .st-squad li {
+  font-size: 13px;
+  min-height: 20px;
+}
+
+/* facts row: emoji no longer drags "Needs 1" off the line */
+.st-team-facts {
+  align-items: center;
+  line-height: 1.5;
+}
+
+.st-team-facts .ok,
+.st-team-facts .need {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  line-height: 1;
+}
+
+.result-card:hover {
+  border-top-color: var(--team, #D7E0E3);
+}
+
+/* white text needs the darker green */
+.btn-success {
+  background: #01875F;
+}
+
+.btn-success:hover:not(:disabled) {
+  background: #017A56;
+}

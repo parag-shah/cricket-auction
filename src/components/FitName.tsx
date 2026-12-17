@@ -22,10 +22,10 @@ const FitName = ({ name, female }: Props) => {
       const available = box.current?.clientWidth ?? 0;
       const natural = probe.current?.getBoundingClientRect().width ?? 0;
       if (available === 0 || natural === 0) return;
-      // cap so the name stays within the height of the bid beside it; below the
-      // floor a long name wraps to a second line instead of becoming small
-      const max = Math.min(150, window.innerWidth * 0.08);
-      const min = Math.max(MIN_PX, window.innerWidth * 0.035);
+      // never larger than the bid beside it; below the floor a long name wraps to
+      // a second line instead of becoming small
+      const max = Math.min(88, window.innerWidth * 0.054); // same as the bid amount
+      const min = Math.max(MIN_PX, window.innerWidth * 0.03);
       setSize(Math.max(min, Math.min(max, Math.floor((PROBE_PX * available) / natural))));
     };
     fit();

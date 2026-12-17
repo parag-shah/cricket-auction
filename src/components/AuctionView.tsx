@@ -10,7 +10,6 @@ import {
   nextBidAmount,
   nextBidVoids,
   openSlots,
-  readableOn,
   resolvedFemaleMin,
   teamColor,
 } from '../engine';
@@ -159,18 +158,12 @@ const AuctionView = ({ store, startTimerPaused, onNextRound, onShowResults }: Pr
             </div>
             {outcome.kind === 'sold' && (
               <div className="st-sale">
-                <span
-                  className="team-chip"
-                  style={{
-                    ...tint(outcome.teamId),
-                    color: readableOn(teamColor(config, outcome.teamId ?? '')),
-                  }}
-                >
+                to{' '}
+                <strong className="st-sale-team">
+                  <span className="team-dot" style={tint(outcome.teamId)} />
                   {captainName(tournament, outcome.teamId ?? '')}
-                </span>
-                <span className="st-sale-price">
-                  {outcome.amount?.toLocaleString()} <small>points</small>
-                </span>
+                </strong>{' '}
+                for <strong>{outcome.amount?.toLocaleString()}</strong> points
               </div>
             )}
             <div className="st-result-detail">

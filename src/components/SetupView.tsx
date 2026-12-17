@@ -302,7 +302,18 @@ const SetupView = ({ store, locked, onStart }: Props) => {
       </div>
 
       <div className="setup-card">
-        <h2>Players</h2>
+        <div className="card-heading">
+          <h2>Players</h2>
+          {players.length > 0 && !locked && (
+            <button
+              type="button"
+              className="text-btn danger"
+              onClick={() => window.confirm(`Remove all ${players.length} players?`) && setPlayers([])}
+            >
+              <Trash2 size={14} /> Clear list
+            </button>
+          )}
+        </div>
         <fieldset disabled={locked} className="plain-fieldset">
           {!showBulk ? (
             <div className="input-group">
@@ -373,15 +384,6 @@ const SetupView = ({ store, locked, onStart }: Props) => {
           </div>
           {players.length > 0 && !locked && (
             <p className="hint">Click a name to mark or unmark a female player.</p>
-          )}
-          {players.length > 0 && !locked && (
-            <button
-              type="button"
-              className="btn btn-outline btn-sm"
-              onClick={() => window.confirm(`Remove all ${players.length} players?`) && setPlayers([])}
-            >
-              <Trash2 size={14} /> Remove all players
-            </button>
           )}
         </fieldset>
 
